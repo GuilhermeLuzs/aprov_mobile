@@ -18,7 +18,7 @@ export default function WalletScreen() {
     });
 
   const balances = wallet.coins
-    .filter((c) => c.amount > 0)
+    .filter((c) => c.amount > 0 || c.debt > 0)
     .filter((c) => c.company !== undefined)
     .sort((a, b) => b.amount - a.amount);
 
@@ -31,6 +31,11 @@ export default function WalletScreen() {
         </View>
         <Text style={styles.pointsValue}>{formatInt(wallet.aprovPoints)}</Text>
         <Text style={styles.pointsHint}>Você ganha pontos a cada avaliação publicada.</Text>
+        {wallet.aprovPointsDebt > 0 ? (
+          <Text style={styles.pointsHint}>
+            {formatInt(wallet.aprovPointsDebt)} pontos em dívida por uma avaliação removida. Os próximos ganhos pagam a dívida primeiro.
+          </Text>
+        ) : null}
         <Button
           label="Gastar pontos"
           icon={Store}
@@ -81,6 +86,7 @@ export default function WalletScreen() {
             </View>
             <View style={styles.coinEnd}>
               <Text style={styles.coinAmount}>{formatInt(item.amount)}</Text>
+              {item.debt > 0 ? <Text style={styles.coinDebt}>Dívida de {formatInt(item.debt)}</Text> : null}
               {hasCoupons ? (
                 <View style={styles.couponsLink}>
                   <Text style={styles.couponsLinkText}>Ver cupons</Text>
@@ -166,6 +172,12 @@ const styles = StyleSheet.create({
     fontSize: type.numeric.size,
     lineHeight: type.numeric.lineHeight,
     color: colors.ink,
+  },
+  coinDebt: {
+    fontFamily: type.caption.family,
+    fontSize: type.caption.size,
+    lineHeight: type.caption.lineHeight,
+    color: colors.disagree,
   },
   coinName: {
     fontFamily: type.bodyBold.family,

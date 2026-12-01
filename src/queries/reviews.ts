@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { keepPreviousData, useInfiniteQuery, useQueries, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import {
   apiCustomerReviews,
   apiFeed,
@@ -21,6 +21,12 @@ export type ReviewEntry = {
   product: Product;
   company: Company | undefined;
 };
+
+export type ReviewSource =
+  | { kind: 'feed'; tab: FeedTab }
+  | { kind: 'customer'; customerId: string }
+  | { kind: 'item'; itemId: string; page: number }
+  | { kind: 'single'; reviewId: string };
 
 export type ReviewEntryPage = { page: number; pageCount: number; total: number; entries: ReviewEntry[] };
 
@@ -82,12 +88,19 @@ export function useItemReviews(itemId: string, page: number) {
   return { ...query, data };
 }
 
-function useReviewPages(queryKey: readonly unknown[], fetchPage: (page: number) => Promise<ApiReviewPage>) {
+type PageOptions = { firstPage?: number; enabled?: boolean };
+
+function useReviewPages(
+  queryKey: readonly unknown[],
+  fetchPage: (page: number) => Promise<ApiReviewPage>,
+  { firstPage = 1, enabled = true }: PageOptions = {},
+) {
   const toEntry = useEntryFromApi();
   const query = useInfiniteQuery({
     queryKey,
     queryFn: ({ pageParam }) => fetchPage(pageParam).then(seedReviews),
-    initialPageParam: 1,
+    initialPageParam: firstPage,
+    enabled,
     getNextPageParam: (last: ApiReviewPage) => nextPage(last),
   });
   const entries = useMemo(
@@ -127,20 +140,40 @@ export function useReviewSource(reviewId: string | null) {
   });
 }
 
-export function useReviews(reviewIds: string[]) {
-  const toEntry = useEntryFromApi();
-  const queries = useQueries({
-    queries: reviewIds.map((key) => ({
-      queryKey: queryKeys.review(reviewIdOf(key)),
-      queryFn: () => apiReview(reviewIdOf(key)),
-    })),
-  });
-  const loading = queries.some((q) => q.isPending);
-  const entries = queries
-    .map((q) => q.data)
-    .filter((api): api is ApiReview => api !== undefined)
-    .map(toEntry);
-  return { entries, loading };
+function sourcePages(source: ReviewSource): { key: readonly unknown[]; fetchPage: (page: number) => Promise<ApiReviewPage>; firstPage: number } {
+  switch (source.kind) {
+    case 'feed':
+      return { key: queryKeys.feed(source.tab), fetchPage: (page) => apiFeed(source.tab, page), firstPage: 1 };
+    case 'customer':
+      return { key: queryKeys.customerReviews(source.customerId), fetchPage: (page) => apiCustomerReviews(source.customerId, page), firstPage: 1 };
+    case 'item':
+      return { key: queryKeys.itemReviewsFrom(source.itemId, source.page), fetchPage: (page) => apiItemReviews(source.itemId, page), firstPage: source.page };
+    case 'single':
+      return { key: ['single-review-pages', source.reviewId], fetchPage: () => Promise.reject(new Error('single')), firstPage: 1 };
+  }
+}
+
+export function useSourceReviews(source: ReviewSource) {
+  const { key, fetchPage, firstPage } = sourcePages(source);
+  const pages = useReviewPages(key, fetchPage, { firstPage, enabled: source.kind !== 'single' });
+  const single = useReview(source.kind === 'single' ? source.reviewId : null);
+
+  if (source.kind === 'single') {
+    return {
+      entries: single.data ? [single.data] : [],
+      loading: single.isPending,
+      hasNextPage: false,
+      isFetchingNextPage: false,
+      fetchNextPage: () => undefined,
+    };
+  }
+  return {
+    entries: pages.entries,
+    loading: pages.isPending,
+    hasNextPage: pages.hasNextPage,
+    isFetchingNextPage: pages.isFetchingNextPage,
+    fetchNextPage: () => void pages.fetchNextPage(),
+  };
 }
 
 function withVote(review: ApiReview, next: Vote | null): ApiReview {

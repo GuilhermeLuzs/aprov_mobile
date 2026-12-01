@@ -17,7 +17,9 @@ export {
   REVIEW_CHARACTERISTIC_KEYS,
 } from './review';
 export type { Tag, TagSentiment } from './tag';
-export type { User, Badge, DiscoverySource, Follow } from './user';
+export type { User, DiscoverySource, Follow } from './user';
+export type { Badge, BadgeCollection, BadgeCompany, BadgeTier, CollectionVisibility } from './badge';
+export { BADGE_TIER_LABEL, COLLECTION_VISIBILITY_LABEL } from './badge';
 export type { Comment, CommentReply } from './comment';
 export type {
   Media,

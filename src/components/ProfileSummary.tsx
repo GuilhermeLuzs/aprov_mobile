@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Award } from 'lucide-react-native';
 import { colors, radius, space, type } from '../theme';
-import type { AvatarFrame, User } from '../types';
+import type { Badge, User } from '../types';
 import { formatInt } from '../utils/format';
-import { Avatar } from './Avatar';
-import { Chip } from './Chip';
+import { BadgeCard } from './BadgeCard';
+import { useCollectionTileWidth } from './CollectionTile';
 import { SectionHeader } from './SectionHeader';
+import { UserAvatar } from './UserAvatar';
 
 type Props = {
   user: User;
@@ -18,7 +18,8 @@ type Props = {
   onPressFollowers: () => void;
   onPressFollowing: () => void;
   emptyBadgesText: string;
-  frame?: AvatarFrame;
+  onPressBadge: (badge: Badge) => void;
+  onSeeMoreBadges?: () => void;
   children?: ReactNode;
 };
 
@@ -32,13 +33,16 @@ export function ProfileSummary({
   onPressFollowers,
   onPressFollowing,
   emptyBadgesText,
-  frame,
+  onPressBadge,
+  onSeeMoreBadges,
   children,
 }: Props) {
+  const tileWidth = useCollectionTileWidth();
+
   return (
     <View>
       <View style={styles.identity}>
-        <Avatar uri={user.avatarUri} name={user.name} size="lg" bordered frame={frame} />
+        <UserAvatar user={user} size="lg" bordered />
         <View style={styles.identityText}>
           <Text style={styles.name}>{user.name}</Text>
           <Text style={styles.levelLabel}>Nível {level}</Text>
@@ -60,18 +64,20 @@ export function ProfileSummary({
 
       {children}
 
-
       <View style={styles.section}>
-        <SectionHeader title="Badges" />
+        <SectionHeader
+          title="Badges em destaque"
+          action={onSeeMoreBadges ? { label: 'Ver mais', onPress: onSeeMoreBadges } : undefined}
+        />
         {user.badges.length > 0 ? (
           <View style={styles.badges}>
             {user.badges.map((badge) => (
-              <Chip
-                key={badge.id}
-                label={badge.label}
-                icon={Award}
-                size="sm"
-                accessibilityLabel={`${badge.label}: ${badge.description}`}
+              <BadgeCard
+                key={badge.id ?? badge.slug}
+                badge={badge}
+                width={tileWidth}
+                showFeatured={false}
+                onPress={() => onPressBadge(badge)}
               />
             ))}
           </View>
@@ -169,8 +175,7 @@ const styles = StyleSheet.create({
   section: { marginTop: space.xl },
   badges: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: space.xs,
+    gap: space.sm,
   },
   emptyLine: {
     fontFamily: type.body.family,

@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { X } from 'lucide-react-native';
 import { colors, icon, radius, size, space, type } from '../../theme';
-import { useReviewDisplay, useReviews } from '../../queries/reviews';
+import { useReviewDisplay, useSourceReviews } from '../../queries/reviews';
 import { isAnonymousAuthor, useCurrentUser } from '../../store/session';
 import { slidesOf } from '../../utils/media';
 import type { MainTabParamList, ReviewTab, RootStackParamList } from '../../navigation/types';
@@ -25,6 +25,7 @@ import { MediaPost } from './MediaPost';
 
 type Size = { width: number; height: number };
 
+const PREFETCH_AHEAD = 3;
 
 type TabTarget =
   | { screen: 'ReviewDetails'; params: { reviewId: string } }
@@ -49,12 +50,12 @@ export default function MediaViewerScreen() {
   const route = useRoute<RouteProp<RootStackParamList, 'MediaViewer'>>();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const insets = useSafeAreaInsets();
-  const { reviewIds, reviewId, index, originTab } = route.params;
+  const { source, reviewId, index, originTab } = route.params;
   const me = useCurrentUser();
   const display = useReviewDisplay();
   const report = useReport();
 
-  const { entries, loading } = useReviews(reviewIds);
+  const { entries, loading, hasNextPage, isFetchingNextPage, fetchNextPage } = useSourceReviews(source);
   const posts = entries.filter((post) => post.review.media.length > 0);
   const startPost = Math.max(0, posts.findIndex((post) => post.review.id === reviewId));
 
@@ -67,6 +68,11 @@ export default function MediaViewerScreen() {
     currentRef.current = startPost;
     setCurrent(startPost);
   }, [loading]);
+
+  useEffect(() => {
+    if (loading || !hasNextPage || isFetchingNextPage) return;
+    if (current >= posts.length - PREFETCH_AHEAD) fetchNextPage();
+  }, [loading, hasNextPage, isFetchingNextPage, current, posts.length]);
   const [zoomed, setZoomed] = useState(false);
   const [muted, setMuted] = useState(false);
   const [infoCollapsed, setInfoCollapsed] = useState(false);
@@ -155,7 +161,7 @@ export default function MediaViewerScreen() {
         />
       ) : null}
 
-      {frame && posts.length === 0 && !loading ? (
+      {frame && posts.length === 0 && !loading && !hasNextPage ? (
         <Text style={styles.missing}>Esta mídia não está mais disponível.</Text>
       ) : null}
 

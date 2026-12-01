@@ -1,3 +1,4 @@
+import type { CollectionVisibility } from '../types';
 import { apiRequest } from './client';
 import { clearToken, setToken } from './token';
 
@@ -15,6 +16,7 @@ export type ApiCustomer = {
   pointsBalance: number;
   xp: number;
   level: number;
+  collectionsVisibility: CollectionVisibility;
   createdAt: string;
 };
 

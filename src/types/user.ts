@@ -1,24 +1,21 @@
 export type DiscoverySource = 'friend' | 'social' | 'partner' | 'ad' | 'search' | 'other';
 
-export interface Badge {
-  id: string;
-  label: string;
-  description: string;
-  iconUri: string;
-  earnedAt: string;
-}
+import type { AvatarFrame } from './accessory';
+import type { Badge } from './badge';
 
 export interface User {
   id: string;
   name: string;
   handle: string;
   avatarUri: string;
+  frame?: AvatarFrame;
   bio: string;
   level: number;
   xp: number;
   xpLevelFloor: number;
   xpLevelCeiling: number;
   badges: Badge[];
+  badgeCount: number;
   reviewCount: number;
   agreementsReceived: number;
   joinedAt: string;

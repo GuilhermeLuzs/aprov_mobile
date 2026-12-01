@@ -14,7 +14,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Check, Flag, X } from 'lucide-react-native';
 import { ApiError, apiRemoveReviewAuthor } from '../../api';
 import {
-  Avatar,
   BottomSheet,
   Button,
   Chip,
@@ -26,6 +25,7 @@ import {
   MediaCarousel,
   SectionHeader,
   StarRating,
+  UserAvatar,
   VersionPager,
   VoteBar,
 } from '../../components';
@@ -151,12 +151,7 @@ export default function ReviewDetailsScreen() {
           accessibilityRole={canOpenAuthor ? 'link' : undefined}
           accessibilityLabel={canOpenAuthor ? `Ver perfil de ${author?.name ?? 'Usuário'}` : undefined}
         >
-          <Avatar
-            uri={author?.avatarUri ?? ''}
-            name={author?.name ?? 'Usuário'}
-            size="md"
-            bordered
-          />
+          <UserAvatar user={author} size="md" bordered />
           <View style={styles.authorText}>
             <Text style={styles.authorName} numberOfLines={1}>
               {author?.name ?? 'Usuário'}
@@ -272,7 +267,7 @@ export default function ReviewDetailsScreen() {
         <View style={styles.section}>
           <MediaCarousel
             media={shown.media}
-            onOpen={viewingPast ? undefined : (index) => openMedia([review.id], review.id, index)}
+            onOpen={viewingPast ? undefined : (index) => openMedia({ kind: 'single', reviewId: review.id }, review.id, index)}
           />
         </View>
       ) : null}

@@ -21,7 +21,7 @@ import {
   VolumeX,
   type LucideIcon,
 } from 'lucide-react-native';
-import { Avatar, Chip, StarRating, ZoomableImage, type VoteState } from '../../components';
+import { Chip, StarRating, UserAvatar, ZoomableImage, type VoteState } from '../../components';
 import { colors, icon, radius, size, space, type } from '../../theme';
 import type { Company, Product, Review, User } from '../../types';
 import { formatInt, formatRating } from '../../utils/format';
@@ -236,12 +236,7 @@ export function MediaPost({
               accessibilityRole={onOpenAuthor ? 'link' : undefined}
               accessibilityLabel={onOpenAuthor ? `Ver perfil de ${author?.name ?? 'Usuário'}` : undefined}
             >
-              <Avatar
-                uri={author?.avatarUri ?? ''}
-                name={author?.name ?? 'Usuário'}
-                size="sm"
-                bordered
-              />
+              <UserAvatar user={author} size="sm" bordered />
               <Text style={styles.authorName} numberOfLines={1}>
                 {author?.name ?? 'Usuário'}
               </Text>

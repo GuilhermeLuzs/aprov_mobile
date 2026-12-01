@@ -6,6 +6,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { Camera, Image as ImageIcon, Trash2 } from 'lucide-react-native';
 import { Avatar, BottomSheet, Button, TextField } from '../../components';
 import { colors, space, type } from '../../theme';
+import { useEquippedFrame } from '../../store/accessories';
 import { isUsernameInUse, updateProfile, useCurrentUser } from '../../store/session';
 import {
   isValidUsername,
@@ -36,6 +37,7 @@ export default function EditProfileScreen() {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<ProfileStackNavigation<'EditProfile'>>();
   const user = useCurrentUser();
+  const frame = useEquippedFrame();
   const [form, setForm] = useState<Form>({
     name: user.name,
     username: user.handle.replace(/^@/, ''),
@@ -98,7 +100,7 @@ export default function EditProfileScreen() {
     >
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.photo}>
-          <Avatar uri={form.avatarUri} name={form.name || user.name} size="lg" bordered />
+          <Avatar uri={form.avatarUri} name={form.name || user.name} size="lg" bordered frame={frame} />
           <Pressable
             onPress={() => setPhotoOpen(true)}
             hitSlop={space.sm}

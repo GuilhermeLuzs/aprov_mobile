@@ -72,7 +72,6 @@ export default function ProductDetailsScreen() {
   const { product } = item.data;
   const itemCompany = item.data.company;
   const entries = reviews.data?.entries ?? [];
-  const mediaIds = entries.map((entry) => entry.review.id);
   const { reviewCount, averageRating: average } = product;
   const pageCount = reviews.data?.pageCount ?? 1;
   const currentPage = reviews.data?.page ?? page;
@@ -163,7 +162,7 @@ export default function ProductDetailsScreen() {
                 highlight={mine ? 'Sua avaliação' : undefined}
                 onPressAuthor={mine ? () => openProfile(me.id) : undefined}
                 onPressBody={() => navigation.navigate('ReviewDetails', { reviewId: review.id })}
-                onOpenMedia={(index) => openMedia(mediaIds, review.id, index)}
+                onOpenMedia={(index) => openMedia({ kind: 'item', itemId: productId, page: currentPage }, review.id, index)}
                 onReport={
                   report.canReport(author.id) ? () => report.open('review', review.id) : undefined
                 }
