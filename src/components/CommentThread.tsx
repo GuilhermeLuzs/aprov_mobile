@@ -3,7 +3,7 @@ import { Ellipsis, Flag } from 'lucide-react-native';
 import { colors, icon, radius, space, type } from '../theme';
 import type { Comment, CommentReply, User } from '../types';
 import { formatRelativeTime } from '../utils/date';
-import { Avatar } from './Avatar';
+import { UserAvatar } from './UserAvatar';
 import { VoteBar, type VoteState } from './VoteBar';
 
 type Props = {
@@ -103,7 +103,7 @@ function Entry({
         accessibilityRole={onPressAuthor ? 'link' : undefined}
         accessibilityLabel={onPressAuthor ? `Ver perfil de ${name}` : undefined}
       >
-        <Avatar uri={author?.avatarUri ?? ''} name={name} size="sm" />
+        <UserAvatar user={author} name={name} size="sm" />
       </Pressable>
       <View style={styles.body}>
         <View style={styles.head}>

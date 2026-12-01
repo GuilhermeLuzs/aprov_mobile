@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ChevronRight } from 'lucide-react-native';
 import { colors, icon, radius, size, space, type } from '../theme';
 import type { User } from '../types';
-import { Avatar } from './Avatar';
+import { UserAvatar } from './UserAvatar';
 
 type Props = {
   user: User;
@@ -19,7 +19,7 @@ export function PersonRow({ user, detail, reason, onPress }: Props) {
       accessibilityLabel={`Ver perfil de ${user.name}`}
       style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
     >
-      <Avatar uri={user.avatarUri} name={user.name} size="md" />
+      <UserAvatar user={user} size="md" />
       <View style={styles.text}>
         <Text style={styles.name} numberOfLines={1}>
           {user.name}

@@ -60,24 +60,22 @@ export function Avatar({ uri, name, size = 'md', bordered = false, frame }: Prop
 
   if (!frame) return face;
 
-  const outer = px + 2 * (sizeToken.avatarFrame.width + sizeToken.avatarFrame.gap);
-
   return (
-    <View style={[styles.framed, { width: outer, height: outer }]}>
-      <FrameRing outer={outer} frame={frame} />
+    <View style={{ width: px, height: px }}>
       {face}
+      <FrameRing outer={px} frame={frame} />
     </View>
   );
 }
 
 function FrameRing({ outer, frame }: { outer: number; frame: AvatarFrame }) {
   const gradientId = `frame${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
-  const ringWidth = sizeToken.avatarFrame.width;
+  const ringWidth = sizeToken.avatarBorder;
   const isGradient = frame.colors.length > 1;
   const lastStop = frame.colors.length - 1;
 
   return (
-    <Svg width={outer} height={outer} style={StyleSheet.absoluteFill}>
+    <Svg width={outer} height={outer} style={StyleSheet.absoluteFill} pointerEvents="none">
       {isGradient ? (
         <Defs>
           <LinearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
@@ -98,7 +96,3 @@ function FrameRing({ outer, frame }: { outer: number; frame: AvatarFrame }) {
     </Svg>
   );
 }
-
-const styles = StyleSheet.create({
-  framed: { alignItems: 'center', justifyContent: 'center' },
-});

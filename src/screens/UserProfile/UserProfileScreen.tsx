@@ -3,6 +3,7 @@ import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { UserCheck, UserPlus } from 'lucide-react-native';
 import {
+  BadgeSheet,
   BottomSheet,
   Button,
   EmptyState,
@@ -10,7 +11,7 @@ import {
   LoadingState,
   ProfileSummary,
   ReviewPost,
-  SectionHeader,
+  TabButton,
 } from '../../components';
 import { colors, space, type } from '../../theme';
 import { ApiError } from '../../api';
@@ -18,8 +19,12 @@ import { setFollowing, useProfile } from '../../queries/people';
 import { useCustomerReviews, useReviewDisplay } from '../../queries/reviews';
 import { formatInt } from '../../utils/format';
 import type { PeopleNavigation, PeopleParamList } from '../../navigation/types';
+import type { Badge } from '../../types';
 import { useOpenMedia } from '../Media/useOpenMedia';
 import { useReport } from '../Report/useReport';
+import { VisitorCollection, type CollectionShelf } from '../Profile/Collection';
+
+type ProfileTab = 'reviews' | 'collection';
 
 const NOT_FOUND = 404;
 
@@ -33,6 +38,9 @@ export default function UserProfileScreen() {
   const profile = useProfile(userId);
   const reviews = useCustomerReviews(userId);
   const [confirmUnfollow, setConfirmUnfollow] = useState(false);
+  const [tab, setTab] = useState<ProfileTab>('reviews');
+  const [shelf, setShelf] = useState<CollectionShelf>('skin');
+  const [openBadge, setOpenBadge] = useState<Badge | null>(null);
 
   const user = profile.data?.user;
 
@@ -55,9 +63,8 @@ export default function UserProfileScreen() {
     );
   }
 
-  const { followerCount, followingCount, isFollowing } = profile.data;
+  const { followerCount, followingCount, isFollowing, equipped, canViewCollection, collectionVisibility } = profile.data;
   const firstName = user.name.split(' ')[0];
-  const mediaIds = reviews.entries.map((entry) => entry.review.id);
 
   const confirmAndUnfollow = () => {
     void setFollowing(userId, false);
@@ -75,7 +82,16 @@ export default function UserProfileScreen() {
         following={followingCount}
         onPressFollowers={() => navigation.push('FollowList', { userId: user.id, kind: 'followers' })}
         onPressFollowing={() => navigation.push('FollowList', { userId: user.id, kind: 'following' })}
-        emptyBadgesText="Nenhuma badge ainda."
+        emptyBadgesText={user.badgeCount > 0 ? 'Nenhuma badge em destaque.' : 'Nenhuma badge ainda.'}
+        onPressBadge={setOpenBadge}
+        onSeeMoreBadges={
+          canViewCollection
+            ? () => {
+                setShelf('badge');
+                setTab('collection');
+              }
+            : undefined
+        }
       >
         <View style={styles.follow}>
           <Button
@@ -89,9 +105,10 @@ export default function UserProfileScreen() {
         </View>
       </ProfileSummary>
 
-      <View style={styles.divider} />
-
-      <SectionHeader title={`Avaliações · ${formatInt(user.reviewCount)}`} />
+      <View style={styles.tabs} accessibilityRole="tablist">
+        <TabButton label={`Avaliações · ${formatInt(user.reviewCount)}`} active={tab === 'reviews'} onPress={() => setTab('reviews')} />
+        <TabButton label="Coleção" active={tab === 'collection'} onPress={() => setTab('collection')} />
+      </View>
     </View>
   );
 
@@ -100,7 +117,7 @@ export default function UserProfileScreen() {
       <FlatList
         style={styles.screen}
         contentContainerStyle={styles.content}
-        data={reviews.entries}
+        data={tab === 'reviews' ? reviews.entries : []}
         keyExtractor={(entry) => entry.review.id}
         ListHeaderComponent={header}
         ItemSeparatorComponent={Separator}
@@ -116,7 +133,7 @@ export default function UserProfileScreen() {
                 showAuthor={false}
                 onPressProduct={() => navigation.navigate('ProductDetails', { productId: product.id })}
                 onPressBody={() => navigation.navigate('ReviewDetails', { reviewId: review.id })}
-                onOpenMedia={(index) => openMedia(mediaIds, review.id, index)}
+                onOpenMedia={(index) => openMedia({ kind: 'customer', customerId: userId }, review.id, index)}
                 onReport={
                   report.canReport(review.authorId) ? () => report.open('review', review.id) : undefined
                 }
@@ -126,7 +143,16 @@ export default function UserProfileScreen() {
         }}
         ListEmptyComponent={
           <View style={styles.gutter}>
-            {reviews.isPending ? (
+            {tab === 'collection' ? (
+              <VisitorCollection
+                user={user}
+                canView={canViewCollection}
+                visibility={collectionVisibility}
+                equipped={equipped}
+                shelf={shelf}
+                onChangeShelf={setShelf}
+              />
+            ) : reviews.isPending ? (
               <LoadingState />
             ) : reviews.isError ? (
               <LoadError compact onRetry={() => void reviews.refetch()} />
@@ -139,9 +165,9 @@ export default function UserProfileScreen() {
             )}
           </View>
         }
-        ListFooterComponent={reviews.isFetchingNextPage ? <LoadingState /> : null}
+        ListFooterComponent={tab === 'reviews' && reviews.isFetchingNextPage ? <LoadingState /> : null}
         onEndReached={() => {
-          if (reviews.hasNextPage && !reviews.isFetchingNextPage) void reviews.fetchNextPage();
+          if (tab === 'reviews' && reviews.hasNextPage && !reviews.isFetchingNextPage) void reviews.fetchNextPage();
         }}
         showsVerticalScrollIndicator={false}
       />
@@ -168,6 +194,7 @@ export default function UserProfileScreen() {
         </Text>
       </BottomSheet>
       {report.sheet}
+      {openBadge ? <BadgeSheet badge={openBadge} onClose={() => setOpenBadge(null)} /> : null}
     </>
   );
 }
@@ -183,10 +210,13 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: space.lg },
   gutter: { paddingHorizontal: space.lg },
   follow: { marginTop: space.lg },
-  divider: {
-    height: 1,
-    marginVertical: space.lg,
-    backgroundColor: colors.border,
+  tabs: {
+    flexDirection: 'row',
+    gap: space.xl,
+    marginTop: space.lg,
+    marginBottom: space.lg,
+    borderBottomWidth: 1,
+    borderColor: colors.border,
   },
   separator: { height: space.md },
   sheetText: {

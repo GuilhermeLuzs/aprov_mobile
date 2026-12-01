@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { apiAccessories, apiBuyAccessory, apiEquipAccessory, type ApiAccessoryState } from '../api';
 import { queryClient, queryKeys } from '../queries/client';
-import { brandGradient, framePalette } from '../theme';
-import type { Accessory, AvatarFrame, MauricioSkin } from '../types';
+import type { Accessory, AvatarFrame, MauricioSkin, User } from '../types';
+import { frameOf } from '../utils/frame';
+import { useCurrentUser } from './session';
 
 export type AccessoriesState = {
   ownedIds: string[];
@@ -23,10 +24,6 @@ const ACCESSORIES_KEY = ['accessories'] as const;
 const DEFAULT_SKIN: MauricioSkin = 'mauricio';
 
 const EMPTY_CATALOG: AccessoryCatalog = { accessories: [], ownedIds: [], equippedSkin: DEFAULT_SKIN, equippedFrameId: null, points: 0, level: 1, loading: true };
-
-function frameOf(asset: string): AvatarFrame {
-  return { colors: asset in framePalette ? [framePalette[asset as keyof typeof framePalette]] : brandGradient };
-}
 
 function catalogFromApi(api: ApiAccessoryState): AccessoryCatalog {
   const accessories: Accessory[] = api.accessories.map((item) => {
@@ -76,6 +73,10 @@ export function equipAccessory(accessory: Accessory): Promise<string | null> {
   return apply(() => apiEquipAccessory(accessory.kind, accessory.id));
 }
 
+export function unequipAccessory(kind: Accessory['kind']): Promise<string | null> {
+  return apply(() => apiEquipAccessory(kind, null));
+}
+
 export function useAccessoryCatalog(): AccessoryCatalog {
   const query = useQuery({ queryKey: ACCESSORIES_KEY, queryFn: apiAccessories, select: catalogFromApi });
   return query.data ?? EMPTY_CATALOG;
@@ -93,4 +94,10 @@ export function useEquippedFrame(): AvatarFrame | undefined {
   const { accessories, equippedFrameId } = useAccessoryCatalog();
   const equipped = accessories.find((item) => item.id === equippedFrameId);
   return equipped?.kind === 'frame' ? equipped.frame : undefined;
+}
+
+export function useUserFrame(user: User | undefined): AvatarFrame | undefined {
+  const me = useCurrentUser();
+  const mine = useEquippedFrame();
+  return user && user.id === me.id ? mine : user?.frame;
 }

@@ -46,7 +46,6 @@ export default function FeedScreen() {
   const feed = useFeed(tab);
   const [refreshing, setRefreshing] = useState(false);
 
-  const mediaIds = feed.entries.map((entry) => entry.review.id);
   const exhausted = !feed.hasNextPage;
 
   const switchTab = (next: FeedTab) => {
@@ -105,7 +104,7 @@ export default function FeedScreen() {
               onPressAuthor={() => openProfile(author.id)}
               onPressProduct={() => navigation.navigate('ProductDetails', { productId: product.id })}
               onPressBody={() => navigation.navigate('ReviewDetails', { reviewId: review.id })}
-              onOpenMedia={(index) => openMedia(mediaIds, review.id, index)}
+              onOpenMedia={(index) => openMedia({ kind: 'feed', tab }, review.id, index)}
               onReport={
                 report.canReport(review.authorId) ? () => report.open('review', review.id) : undefined
               }

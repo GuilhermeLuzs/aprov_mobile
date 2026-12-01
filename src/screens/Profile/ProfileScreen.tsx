@@ -12,6 +12,7 @@ import {
   Wallet as WalletIcon,
 } from 'lucide-react-native';
 import {
+  BadgeSheet,
   BottomSheet,
   BrandMark,
   EmptyState,
@@ -20,13 +21,13 @@ import {
   MenuRow,
   ProfileSummary,
   ReviewPost,
-  SectionHeader,
+  TabButton,
   TopBar,
 } from '../../components';
 import { colors, icon, radius, size, space, type } from '../../theme';
 import { xpPerLevel } from '../../mocks';
-import { useEquippedFrame } from '../../store/accessories';
 import { signOut, useCurrentUser } from '../../store/session';
+import { featureBadge } from '../../queries/badges';
 import { useMyItems } from '../../queries/catalog';
 import { useProfile } from '../../queries/people';
 import { useCustomerReviews, useReviewDisplay } from '../../queries/reviews';
@@ -34,22 +35,28 @@ import { totalCoins, useWallet } from '../../queries/wallet';
 import { formatInt } from '../../utils/format';
 import { levelProgress } from '../../utils/level';
 import type { ProfileStackNavigation } from '../../navigation/types';
+import type { Badge } from '../../types';
 import { useOpenMedia } from '../Media/useOpenMedia';
+import { OwnCollection, type CollectionShelf } from './Collection';
+
+type ProfileTab = 'reviews' | 'collection';
 
 export default function ProfileScreen() {
   const navigation = useNavigation<ProfileStackNavigation<'Profile'>>();
   const user = useCurrentUser();
   const display = useReviewDisplay();
   const openMedia = useOpenMedia();
-  const frame = useEquippedFrame();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [tab, setTab] = useState<ProfileTab>('reviews');
+  const [shelf, setShelf] = useState<CollectionShelf>('skin');
+  const [openBadge, setOpenBadge] = useState<Badge | null>(null);
+  const [badgeError, setBadgeError] = useState<string | null>(null);
   const profile = useProfile(user.id).data;
   const reviews = useCustomerReviews(user.id);
   const wallet = useWallet(menuOpen);
   const saved = useMyItems('saved', menuOpen).data?.total ?? 0;
   const purchased = useMyItems('purchased', menuOpen).data?.total ?? 0;
 
-  const mediaIds = reviews.entries.map((entry) => entry.review.id);
   const reviewCount = profile?.user.reviewCount ?? 0;
   const progress = levelProgress(profile?.user.xp ?? user.xp, xpPerLevel);
   const coinTotal = totalCoins(wallet);
@@ -59,11 +66,30 @@ export default function ProfileScreen() {
     open();
   };
 
+  const showBadge = (badge: Badge) => {
+    setBadgeError(null);
+    setOpenBadge(badge);
+  };
+
+  const seeAllBadges = () => {
+    setShelf('badge');
+    setTab('collection');
+  };
+
+  const toggleFeatured = async (badge: Badge) => {
+    if (!badge.id) return;
+    const error = await featureBadge(badge.id, !badge.featured);
+    if (error) {
+      setBadgeError(error);
+      return;
+    }
+    setOpenBadge(null);
+  };
+
   const header = (
     <View style={styles.header}>
       <ProfileSummary
-        user={user}
-        frame={frame}
+        user={{ ...user, badges: profile?.user.badges ?? [] }}
         level={progress.level}
         reviews={reviewCount}
         agreements={profile?.user.agreementsReceived ?? 0}
@@ -71,7 +97,13 @@ export default function ProfileScreen() {
         following={profile?.followingCount ?? 0}
         onPressFollowers={() => navigation.navigate('FollowList', { userId: user.id, kind: 'followers' })}
         onPressFollowing={() => navigation.navigate('FollowList', { userId: user.id, kind: 'following' })}
-        emptyBadgesText="Nenhuma badge ainda. Elas chegam conforme você avalia itens das empresas parceiras."
+        emptyBadgesText={
+          (profile?.user.badgeCount ?? 0) > 0
+            ? 'Nenhuma badge em destaque. Escolha até 3 na aba Coleção.'
+            : 'Nenhuma badge ainda. Elas chegam conforme você avalia itens das empresas parceiras.'
+        }
+        onPressBadge={showBadge}
+        onSeeMoreBadges={seeAllBadges}
       >
         <View style={styles.level}>
           <View style={styles.track}>
@@ -84,9 +116,10 @@ export default function ProfileScreen() {
         </View>
       </ProfileSummary>
 
-      <View style={styles.divider} />
-
-      <SectionHeader title={`Suas avaliações · ${formatInt(reviewCount)}`} />
+      <View style={styles.tabs} accessibilityRole="tablist">
+        <TabButton label={`Avaliações · ${formatInt(reviewCount)}`} active={tab === 'reviews'} onPress={() => setTab('reviews')} />
+        <TabButton label="Coleção" active={tab === 'collection'} onPress={() => setTab('collection')} />
+      </View>
     </View>
   );
 
@@ -110,7 +143,7 @@ export default function ProfileScreen() {
       <FlatList
         style={styles.list}
         contentContainerStyle={styles.content}
-        data={reviews.entries}
+        data={tab === 'reviews' ? reviews.entries : []}
         keyExtractor={(entry) => entry.review.id}
         ListHeaderComponent={header}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
@@ -126,14 +159,16 @@ export default function ProfileScreen() {
                 showAuthor={false}
                 onPressProduct={() => navigation.navigate('ProductDetails', { productId: product.id })}
                 onPressBody={() => navigation.navigate('ReviewDetails', { reviewId: review.id })}
-                onOpenMedia={(index) => openMedia(mediaIds, review.id, index)}
+                onOpenMedia={(index) => openMedia({ kind: 'customer', customerId: user.id }, review.id, index)}
               />
             </View>
           );
         }}
         ListEmptyComponent={
           <View style={styles.gutter}>
-            {reviews.isPending ? (
+            {tab === 'collection' ? (
+              <OwnCollection user={user} shelf={shelf} onChangeShelf={setShelf} />
+            ) : reviews.isPending ? (
               <LoadingState />
             ) : reviews.isError ? (
               <LoadError compact onRetry={() => void reviews.refetch()} />
@@ -150,9 +185,9 @@ export default function ProfileScreen() {
             )}
           </View>
         }
-        ListFooterComponent={reviews.isFetchingNextPage ? <LoadingState /> : null}
+        ListFooterComponent={tab === 'reviews' && reviews.isFetchingNextPage ? <LoadingState /> : null}
         onEndReached={() => {
-          if (reviews.hasNextPage && !reviews.isFetchingNextPage) void reviews.fetchNextPage();
+          if (tab === 'reviews' && reviews.hasNextPage && !reviews.isFetchingNextPage) void reviews.fetchNextPage();
         }}
         showsVerticalScrollIndicator={false}
       />
@@ -213,6 +248,15 @@ export default function ProfileScreen() {
           />
         </View>
       </BottomSheet>
+
+      {openBadge ? (
+        <BadgeSheet
+          badge={openBadge}
+          error={badgeError}
+          onClose={() => setOpenBadge(null)}
+          onToggleFeatured={() => void toggleFeatured(openBadge)}
+        />
+      ) : null}
     </View>
   );
 }
@@ -259,10 +303,13 @@ const styles = StyleSheet.create({
     lineHeight: type.caption.lineHeight,
     color: colors.inkMuted,
   },
-  divider: {
-    height: 1,
-    marginVertical: space.lg,
-    backgroundColor: colors.border,
+  tabs: {
+    flexDirection: 'row',
+    gap: space.xl,
+    marginTop: space.lg,
+    marginBottom: space.lg,
+    borderBottomWidth: 1,
+    borderColor: colors.border,
   },
   separator: { height: space.md },
   menuList: { paddingHorizontal: space.lg, paddingVertical: space.md, gap: space.xs },

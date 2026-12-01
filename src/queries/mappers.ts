@@ -1,4 +1,6 @@
 import type {
+  ApiBadge,
+  ApiBadgeCompany,
   ApiComment,
   ApiCompany,
   ApiCompanySummary,
@@ -14,6 +16,9 @@ import type {
 } from '../api';
 import { colors } from '../theme';
 import type {
+  Badge,
+  BadgeCompany,
+  CoinIcon,
   Comment,
   CommentReply,
   Company,
@@ -25,6 +30,7 @@ import type {
   Tag,
   User,
 } from '../types';
+import { frameFromAsset } from '../utils/frame';
 import { toReviewMedia } from '../utils/media';
 
 const DEFAULT_MEDIA_SIDE = 1080;
@@ -48,10 +54,25 @@ export const anonymousAuthor: User = {
   xpLevelFloor: 0,
   xpLevelCeiling: 0,
   badges: [],
+  badgeCount: 0,
   reviewCount: 0,
   agreementsReceived: 0,
   joinedAt: '',
 };
+
+export function badgeCompanyFromApi(api: ApiBadgeCompany): BadgeCompany {
+  return {
+    id: api.id,
+    name: api.name,
+    logoUri: api.logoUrl ?? '',
+    coinColor: api.coinColor ?? colors.primary,
+    coinIcon: (api.coinIcon ?? 'coins') as CoinIcon,
+  };
+}
+
+export function badgeFromApi(api: ApiBadge): Badge {
+  return { ...api, company: api.company ? badgeCompanyFromApi(api.company) : null };
+}
 
 export function companyFromApi(api: ApiCompany): Company {
   return {
@@ -188,6 +209,7 @@ export function authorFromApi(api: ApiReviewAuthor | null): User {
     name: api.name,
     handle: `@${api.username}`,
     avatarUri: api.avatarUrl ?? '',
+    frame: frameFromAsset(api.frame),
     level: api.level,
   };
 }
@@ -199,11 +221,14 @@ export function userFromProfile(api: ApiProfile): User {
     name: api.name,
     handle: `@${api.username}`,
     avatarUri: api.avatarUrl ?? '',
+    frame: frameFromAsset(api.frame),
     bio: api.bio,
     level: api.level,
     xp: api.xp,
     reviewCount: api.reviewCount ?? 0,
     agreementsReceived: api.agreementsReceived ?? 0,
+    badges: (api.featuredBadges ?? []).map(badgeFromApi),
+    badgeCount: api.badgeCount ?? 0,
     joinedAt: api.joinedAt,
   };
 }

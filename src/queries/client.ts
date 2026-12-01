@@ -31,6 +31,7 @@ export const queryKeys = {
   item: (itemId: string) => ['item', itemId] as const,
   itemTags: (itemId: string) => ['item-tags', itemId] as const,
   itemReviews: (itemId: string, page: number) => ['item-reviews', itemId, page] as const,
+  itemReviewsFrom: (itemId: string, page: number) => ['item-reviews', itemId, 'from', page] as const,
   allItemReviews: (itemId: string) => ['item-reviews', itemId] as const,
   review: (reviewId: number) => ['review', reviewId] as const,
   feed: (tab: FeedTab) => ['feed', tab] as const,
@@ -41,6 +42,8 @@ export const queryKeys = {
   followList: (customerId: string, kind: FollowListKind) => ['follow-list', customerId, kind] as const,
   myItems: (state: ItemStateKind) => ['my-items', state] as const,
   wallet: ['wallet'] as const,
+  badges: ['badges'] as const,
+  customerCollection: (customerId: string) => ['customer-collection', customerId] as const,
   me: ['me'] as const,
 };
 
@@ -138,6 +141,8 @@ export function refreshAfterReviewChange(itemId: string, reviewId?: number): voi
   void queryClient.invalidateQueries({ queryKey: ['customer-reviews'] });
   void queryClient.invalidateQueries({ queryKey: ['profile'] });
   void queryClient.invalidateQueries({ queryKey: queryKeys.wallet });
+  void queryClient.invalidateQueries({ queryKey: queryKeys.badges });
+  void queryClient.invalidateQueries({ queryKey: ['accessories'] });
   if (reviewId !== undefined) {
     void queryClient.invalidateQueries({ queryKey: queryKeys.review(reviewId) });
   }

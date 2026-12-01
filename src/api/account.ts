@@ -1,9 +1,14 @@
 import { Platform } from 'react-native';
+import type { CollectionVisibility } from '../types';
 import type { ApiCustomer } from './auth';
 import { apiRequest } from './client';
 
 export async function apiUpdateProfile(profile: { name: string; username: string; bio: string }): Promise<ApiCustomer> {
   return apiRequest('me/profile', { method: 'PATCH', body: profile });
+}
+
+export async function apiUpdatePrivacy(collectionsVisibility: CollectionVisibility): Promise<ApiCustomer> {
+  return apiRequest('me/privacy', { method: 'PUT', body: { collectionsVisibility } });
 }
 
 export async function apiUploadAvatar(uri: string): Promise<ApiCustomer> {

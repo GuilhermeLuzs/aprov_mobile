@@ -4,7 +4,7 @@ import { colors, icon, radius, size, space, type } from '../theme';
 import type { Company, Product, Review, User } from '../types';
 import { isAnonymousAuthor } from '../store/session';
 import { formatRelativeTime } from '../utils/date';
-import { Avatar } from './Avatar';
+import { UserAvatar } from './UserAvatar';
 import { Chip } from './Chip';
 import { MediaCarousel } from './MediaCarousel';
 import { StarRating } from './StarRating';
@@ -69,7 +69,7 @@ export function ReviewPost({
             accessibilityRole={onPressAuthor ? 'link' : undefined}
             accessibilityLabel={onPressAuthor ? `Ver perfil de ${author.name}` : undefined}
           >
-            <Avatar uri={author.avatarUri} name={author.name} size="md" bordered />
+            <UserAvatar user={author} size="md" bordered />
             <View style={styles.headerText}>
               <Text style={styles.name} numberOfLines={1}>
                 {author.name}

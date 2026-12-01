@@ -1,4 +1,6 @@
 import type { ApiPage } from './catalog';
+import type { CollectionVisibility } from '../types';
+import type { ApiBadge } from './badges';
 import { apiRequest } from './client';
 
 export type ApiProfile = {
@@ -6,6 +8,7 @@ export type ApiProfile = {
   name: string;
   username: string;
   avatarUrl: string | null;
+  frame?: string | null;
   bio: string;
   level: number;
   xp: number;
@@ -15,6 +18,11 @@ export type ApiProfile = {
   followingCount?: number;
   isFollowing?: boolean;
   suggestionReason?: string;
+  featuredBadges?: ApiBadge[];
+  badgeCount?: number;
+  equipped?: { skinId: string | null; frameId: string | null };
+  collectionVisibility?: CollectionVisibility;
+  canViewCollection?: boolean;
   joinedAt: string;
 };
 

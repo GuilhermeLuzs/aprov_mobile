@@ -44,28 +44,9 @@ export function slidesOf(media: Media[]): MediaSlide[] {
 }
 
 export function toReviewMedia(media: ReviewMediaSource[]): Media[] {
-  if (media.length === 0) return [];
-  const photos = media.filter((m) => m.kind === 'photo');
-  if (photos.length > 1 && photos.length === media.length) {
-    return [
-      {
-        id: 'draft-carousel',
-        type: 'carousel',
-        items: photos.map((p) => ({ uri: p.uri, width: p.width, height: p.height })),
-      },
-    ];
-  }
-  const first = media[0];
-  if (first.kind === 'video') {
-    return [
-      {
-        id: first.id,
-        type: 'video',
-        uri: first.uri,
-        thumbnailUri: first.thumbnailUri ?? '',
-        durationSeconds: first.durationSeconds,
-      },
-    ];
-  }
-  return [{ id: first.id, type: 'photo', uri: first.uri, width: first.width, height: first.height }];
+  return media.map((m): Media =>
+    m.kind === 'video'
+      ? { id: m.id, type: 'video', uri: m.uri, thumbnailUri: m.thumbnailUri ?? '', durationSeconds: m.durationSeconds }
+      : { id: m.id, type: 'photo', uri: m.uri, width: m.width, height: m.height },
+  );
 }

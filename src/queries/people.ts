@@ -1,13 +1,18 @@
 import { useMemo } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { apiFollowList, apiFollowSuggestions, apiPeople, apiProfile, apiSetFollowing, type ApiProfile, type FollowListKind } from '../api';
-import type { User } from '../types';
+import type { CollectionVisibility, User } from '../types';
 import { queryClient, queryKeys } from './client';
 import { userFromProfile } from './mappers';
 
 export type Person = { user: User; followerCount: number; isFollowing: boolean };
 
-export type Profile = Person & { followingCount: number };
+export type Profile = Person & {
+  followingCount: number;
+  equipped: { skinId: string | null; frameId: string | null };
+  collectionVisibility: CollectionVisibility;
+  canViewCollection: boolean;
+};
 
 function toPerson(api: ApiProfile): Person {
   return {
@@ -18,7 +23,13 @@ function toPerson(api: ApiProfile): Person {
 }
 
 function toProfile(api: ApiProfile): Profile {
-  return { ...toPerson(api), followingCount: api.followingCount ?? 0 };
+  return {
+    ...toPerson(api),
+    followingCount: api.followingCount ?? 0,
+    equipped: api.equipped ?? { skinId: null, frameId: null },
+    collectionVisibility: api.collectionVisibility ?? 'public',
+    canViewCollection: api.canViewCollection ?? false,
+  };
 }
 
 function nextPage(last: { page: number; pageCount: number }): number | undefined {
@@ -82,6 +93,7 @@ export async function setFollowing(customerId: string, following: boolean): Prom
     void queryClient.invalidateQueries({ queryKey: ['profile'] });
     void queryClient.invalidateQueries({ queryKey: ['people'] });
     void queryClient.invalidateQueries({ queryKey: ['follow-list'] });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.customerCollection(customerId) });
     void queryClient.invalidateQueries({ queryKey: queryKeys.feed('following') });
   }
 }

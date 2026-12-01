@@ -1,5 +1,6 @@
 import type { CompositeNavigationProp, NavigatorScreenParams } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { ReviewSource } from '../queries/reviews';
 import type { AccessoryKind } from '../types';
 
 export type SignUpStackParamList = {
@@ -81,7 +82,7 @@ export type RootStackParamList = {
   CreateReview: { productId: string; reviewId?: string };
   MauricioChat: { productId: string; draftKey?: string };
   MediaViewer: {
-    reviewIds: string[];
+    source: ReviewSource;
     reviewId: string;
     index: number;
     originTab: ReviewTab;

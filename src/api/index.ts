@@ -78,4 +78,13 @@ export {
 } from './coupons';
 export { apiMyTickets, apiOpenTicket, apiReplyTicket, apiTicket, type ApiTicket, type ApiTicketMessage } from './support';
 export { apiAccessories, apiBuyAccessory, apiEquipAccessory, type ApiAccessory, type ApiAccessoryState } from './accessories';
-export { apiDeactivate, apiRemoveAvatar, apiUpdateProfile, apiUploadAvatar } from './account';
+export { apiDeactivate, apiRemoveAvatar, apiUpdatePrivacy, apiUpdateProfile, apiUploadAvatar } from './account';
+export {
+  apiBadges,
+  apiCustomerCollection,
+  apiFeatureBadge,
+  type ApiBadge,
+  type ApiBadgeCollection,
+  type ApiBadgeCompany,
+  type ApiCustomerCollection,
+} from './badges';

@@ -13,6 +13,7 @@ export type ApiReviewAuthor = {
   name: string;
   username: string;
   avatarUrl: string | null;
+  frame?: string | null;
   level: number;
 };
 

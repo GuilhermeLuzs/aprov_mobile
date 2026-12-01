@@ -13,6 +13,7 @@ import {
 import { Play } from 'lucide-react-native';
 import { colors, icon, radius, size, space, type } from '../theme';
 import type { Media } from '../types';
+import { formatClock } from '../utils/format';
 import { slidesOf, type MediaSlide } from '../utils/media';
 
 type Props = {
@@ -25,12 +26,6 @@ type Props = {
 const SIDE_TAP_FLEX = 3;
 const CENTER_TAP_FLEX = 4;
 const SINGLE_PHOTO_FALLBACK_RATIO = 4 / 3;
-
-function formatDuration(totalSeconds: number): string {
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = Math.round(totalSeconds % 60);
-  return `${minutes}:${String(seconds).padStart(2, '0')}`;
-}
 
 function SlideContent({ slide }: { slide: MediaSlide }) {
   if (slide.kind === 'photo') {
@@ -52,7 +47,7 @@ function SlideContent({ slide }: { slide: MediaSlide }) {
         </View>
       </View>
       <View style={styles.durationBadge} pointerEvents="none">
-        <Text style={styles.durationText}>{formatDuration(slide.durationSeconds)}</Text>
+        <Text style={styles.durationText}>{formatClock(slide.durationSeconds)}</Text>
       </View>
     </>
   );
