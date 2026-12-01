@@ -16,7 +16,11 @@ export function useCouponSheet(): { openCoupon: (coupon: Coupon, company: Compan
       company={open.company}
       balance={coinBalance(wallet, open.company.id)}
       onClose={() => setOpen(null)}
-      onRedeem={() => redeemCoupon(open.coupon, open.key)}
+      onRedeem={async () => {
+        const result = await redeemCoupon(open.coupon, open.key);
+        if ('error' in result && result.canRetry) setOpen({ ...open, key: newRedemptionKey() });
+        return result;
+      }}
     />
   ) : null;
 

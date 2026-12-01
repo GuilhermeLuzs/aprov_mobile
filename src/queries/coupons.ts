@@ -68,7 +68,9 @@ export function newRedemptionKey(): string {
   });
 }
 
-export type RedeemResult = { redemption: CouponRedemption } | { error: string };
+export type RedeemResult = { redemption: CouponRedemption } | { error: string; canRetry: boolean };
+
+const STORE_UNAVAILABLE = 502;
 
 export async function redeemCoupon(coupon: Coupon, key: string): Promise<RedeemResult> {
   try {
@@ -81,6 +83,7 @@ export async function redeemCoupon(coupon: Coupon, key: string): Promise<RedeemR
     void queryClient.invalidateQueries({ queryKey: queryKeys.wallet });
     return { redemption: redemptionFromApi(result.redemption) };
   } catch (error) {
-    return { error: error instanceof ApiError ? error.message : 'Não deu para resgatar agora. Tente de novo.' };
+    if (!(error instanceof ApiError)) return { error: 'Não deu para resgatar agora. Tente de novo.', canRetry: false };
+    return { error: error.message, canRetry: error.status === STORE_UNAVAILABLE };
   }
 }
