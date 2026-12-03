@@ -140,7 +140,8 @@ function emptyProduct(id: number, companyId: number): Product {
     xpReward: 0,
     savedByCurrentUser: false,
     purchasedByCurrentUser: false,
-    reviewedByCurrentUser: false,
+    myReviewId: null,
+    requiresQr: false,
   };
 }
 
@@ -277,6 +278,7 @@ export function reviewFromApi(api: ApiReview): Review {
     authorId: api.author ? String(api.author.id) : ANONYMOUS_AUTHOR_ID,
     createdAt: api.createdAt,
     editedAt: api.editedAt,
+    verified: api.verified ?? false,
     versions: (api.versions ?? []).map((version) => {
       const tags = (version.tags ?? []).map(tagFromApi);
       const media = version.media ?? [];

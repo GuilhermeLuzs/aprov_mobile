@@ -68,18 +68,20 @@ export type ShopStackParamList = {
 export type MainTabParamList = {
   HomeTab: NavigatorScreenParams<HomeStackParamList>;
   FeedTab: NavigatorScreenParams<FeedStackParamList>;
+  ScanTab: undefined;
   ShopTab: NavigatorScreenParams<ShopStackParamList> | undefined;
   ProfileTab: NavigatorScreenParams<ProfileStackParamList>;
 };
 
-export type ReviewTab = Exclude<keyof MainTabParamList, 'ShopTab'>;
+export type ReviewTab = Exclude<keyof MainTabParamList, 'ShopTab' | 'ScanTab'>;
 
 export type RootStackParamList = {
   Login: undefined;
   SignUp: NavigatorScreenParams<SignUpStackParamList> | undefined;
   Onboarding: NavigatorScreenParams<OnboardingStackParamList> | undefined;
   MainTabs: NavigatorScreenParams<MainTabParamList> | undefined;
-  CreateReview: { productId: string; reviewId?: string };
+  CreateReview: { productId: string; reviewId?: string; qrToken?: string };
+  QrScanner: { productId?: string } | undefined;
   MauricioChat: { productId: string; draftKey?: string };
   MediaViewer: {
     source: ReviewSource;

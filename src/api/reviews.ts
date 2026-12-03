@@ -1,7 +1,7 @@
-import { Platform } from 'react-native';
-import type { EarnedRewards, ProductKind } from '../types';
+import type { ProductKind, PublishedRewards } from '../types';
 import type { ApiCompanySummary, ApiPage, ApiTag } from './catalog';
 import { apiRequest } from './client';
+import { appendUpload } from './upload';
 
 export type ReviewMediaUpload = {
   uri: string;
@@ -71,7 +71,8 @@ export type ApiReview = {
   positiveTags: ApiTag[];
   negativeTags: ApiTag[];
   media: ApiReviewMedia[];
-  rewards?: EarnedRewards;
+  rewards?: PublishedRewards;
+  verified?: boolean;
   versions?: ApiReviewVersion[];
   agreements?: number;
   disagreements?: number;
@@ -96,9 +97,10 @@ export type CreateReviewPayload = {
   comment: string;
   wouldBuyAgain: boolean;
   media: ReviewMediaUpload[];
+  qrToken: string | null;
 };
 
-export type UpdateReviewPayload = Omit<CreateReviewPayload, 'itemId'> & {
+export type UpdateReviewPayload = Omit<CreateReviewPayload, 'itemId' | 'qrToken'> & {
   keepMediaIds: number[];
   mediaConsent: boolean;
 };
@@ -106,18 +108,10 @@ export type UpdateReviewPayload = Omit<CreateReviewPayload, 'itemId'> & {
 async function appendMedia(form: FormData, item: ReviewMediaUpload, index: number): Promise<void> {
   const extension = item.kind === 'video' ? 'mp4' : 'jpg';
   const type = item.kind === 'video' ? 'video/mp4' : 'image/jpeg';
-  const name = `media-${index}.${extension}`;
-
-  if (Platform.OS === 'web') {
-    const blob = await fetch(item.uri).then((response) => response.blob());
-    form.append('media[]', blob, name);
-    return;
-  }
-
-  form.append('media[]', { uri: item.uri, name, type } as unknown as Blob);
+  await appendUpload(form, 'media[]', { uri: item.uri, name: `media-${index}.${extension}`, type });
 }
 
-async function reviewForm(payload: Omit<CreateReviewPayload, 'itemId'>): Promise<FormData> {
+async function reviewForm(payload: UpdateReviewPayload | CreateReviewPayload): Promise<FormData> {
   const form = new FormData();
   form.append('deliveryRating', String(payload.deliveryRating));
   form.append('qualityRating', String(payload.qualityRating));
@@ -135,6 +129,7 @@ async function reviewForm(payload: Omit<CreateReviewPayload, 'itemId'>): Promise
 export async function apiCreateReview(payload: CreateReviewPayload): Promise<ApiReview> {
   const form = await reviewForm(payload);
   form.append('itemId', String(payload.itemId));
+  if (payload.qrToken) form.append('qrToken', payload.qrToken);
   return apiRequest<ApiReview>('reviews', { method: 'POST', body: form, auth: true });
 }
 

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BrandBackdrop, BrandLockup, Button, Stepper } from '../../components';
 import { colors, radius, space, type } from '../../theme';
@@ -29,7 +29,7 @@ export function SignUpLayout({
   const insets = useSafeAreaInsets();
 
   return (
-    <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={styles.screen} behavior="padding">
       <BrandBackdrop textured={false} style={[styles.brand, { paddingTop: insets.top + space.lg }]}>
         <BrandLockup />
       </BrandBackdrop>

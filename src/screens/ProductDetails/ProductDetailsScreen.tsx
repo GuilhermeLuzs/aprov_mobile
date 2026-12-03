@@ -76,7 +76,18 @@ export default function ProductDetailsScreen() {
   const pageCount = reviews.data?.pageCount ?? 1;
   const currentPage = reviews.data?.page ?? page;
 
-  const review = () => navigation.navigate('CreateReview', { productId });
+  const review = () => {
+    if (product.myReviewId) {
+      navigation.navigate('CreateReview', { productId, reviewId: product.myReviewId });
+      return;
+    }
+    if (product.requiresQr) {
+      navigation.navigate('QrScanner', { productId });
+      return;
+    }
+    navigation.navigate('CreateReview', { productId });
+  };
+  const reviewLabel = product.myReviewId ? 'Editar minha avaliação' : product.requiresQr ? 'Avaliar com QR code' : 'Avaliar';
 
   const header = (
     <View>
@@ -127,7 +138,7 @@ export default function ProductDetailsScreen() {
         <Text style={styles.description}>{product.description}</Text>
 
         <View style={styles.cta}>
-          <Button label="Avaliar" fullWidth onPress={review} />
+          <Button label={reviewLabel} fullWidth onPress={review} />
         </View>
       </View>
 

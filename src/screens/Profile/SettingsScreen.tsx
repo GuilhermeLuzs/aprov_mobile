@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
     lineHeight: type.caption.lineHeight,
     color: colors.inkMuted,
   },
-  optionText: { flex: 1, gap: space.xs },
+  optionText: { gap: space.xs },
   optionLabel: {
     fontFamily: type.bodyBold.family,
     fontSize: type.bodyBold.size,

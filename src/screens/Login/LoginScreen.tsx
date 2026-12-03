@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import {
   BackHandler,
   KeyboardAvoidingView,
-  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -22,6 +21,7 @@ import {
 import { colors, radius, size, space, type } from '../../theme';
 import { signIn, type SignInResult } from '../../store/session';
 import type { RootStackParamList } from '../../navigation/types';
+import { useKeyboardVisible } from '../../utils/useKeyboardVisible';
 
 const SIGN_IN_ERROR: Record<Exclude<SignInResult, 'ok'>, string> = {
   invalid: 'E-mail ou senha incorretos.',
@@ -31,6 +31,7 @@ const SIGN_IN_ERROR: Record<Exclude<SignInResult, 'ok'>, string> = {
 
 export default function LoginScreen() {
   const insets = useSafeAreaInsets();
+  const keyboardVisible = useKeyboardVisible();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList, 'Login'>>();
   const [formOpen, setFormOpen] = useState(false);
   const [email, setEmail] = useState('');
@@ -67,12 +68,12 @@ export default function LoginScreen() {
 
   return (
     <BrandBackdrop style={styles.screen}>
-      <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={styles.screen} behavior="padding">
         <View style={{ paddingTop: insets.top + space.lg }}>
           <BrandLockup />
         </View>
 
-        {formOpen ? (
+        {formOpen && keyboardVisible ? null : formOpen ? (
           <View style={styles.greeting}>
             <MauricioBubble
               text="Que bom te ver de novo!"

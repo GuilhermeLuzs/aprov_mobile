@@ -62,7 +62,20 @@ export {
 } from './people';
 export { apiMyItems, apiSetItemState, type ApiItemPage, type ItemStateKind } from './items';
 export { apiReport, type ReportPayload } from './reports';
-export { apiWallet, type ApiWallet } from './wallet';
+export {
+  apiWallet,
+  type ApiAccountStanding,
+  type ApiHeldReward,
+  type ApiWallet,
+} from './wallet';
+export {
+  apiAnalyzeFrame,
+  type CameraHint,
+  type FrameAnalysis,
+  type FrameBox,
+  type TrackedObject,
+} from './guidedCamera';
+export { apiResolveQrCode, qrTokenFrom, type ResolvedQrCode } from './qrCodes';
 export { apiMauricioChat, type MauricioMessage } from './mauricio';
 export { apiRewardPreview } from './rewards';
 export { apiSavePreferences, type SavePreferencesPayload } from './preferences';

@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -51,7 +50,8 @@ export default function CreateReviewScreen() {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList, 'CreateReview'>>();
   const route = useRoute<RouteProp<RootStackParamList, 'CreateReview'>>();
-  const { productId, reviewId } = route.params;
+  const { productId, reviewId, qrToken } = route.params;
+  const reviewedWhenOpened = useRef<string | null | undefined>(undefined);
   const item = useItem(productId);
   const source = useReviewSource(reviewId ?? null);
 
@@ -75,12 +75,48 @@ export default function CreateReviewScreen() {
     );
   }
 
-  return <CreateReviewFlow product={item.data.product} company={item.data.company} source={source.data} />;
+  const { product, company } = item.data;
+
+  if (reviewedWhenOpened.current === undefined) reviewedWhenOpened.current = product.myReviewId;
+  const myReviewId = reviewedWhenOpened.current;
+
+  if (!reviewId && myReviewId) {
+    return (
+      <View style={[styles.notFound, { paddingTop: insets.top }]}>
+        <EmptyState
+          mood="neutral"
+          title="Você já avaliou este item"
+          description="Cada item recebe uma avaliação sua. Se algo mudou, edite a que você publicou."
+          action={{
+            label: 'Editar minha avaliação',
+            onPress: () => navigation.replace('CreateReview', { productId, reviewId: myReviewId }),
+          }}
+        />
+        <Button label="Cancelar" variant="text" fullWidth onPress={() => navigation.goBack()} />
+      </View>
+    );
+  }
+
+  if (!reviewId && product.requiresQr && !qrToken) {
+    return (
+      <View style={[styles.notFound, { paddingTop: insets.top }]}>
+        <EmptyState
+          mood="talking"
+          title="Leia o QR code do item"
+          description={`${company.name} pede a leitura do QR code para avaliar este item. Ele fica na embalagem, no balcão ou no cardápio.`}
+          action={{ label: 'Ler QR code', onPress: () => navigation.replace('QrScanner', { productId }) }}
+        />
+        <Button label="Cancelar" variant="text" fullWidth onPress={() => navigation.goBack()} />
+      </View>
+    );
+  }
+
+  return <CreateReviewFlow product={product} company={company} source={source.data} qrToken={qrToken ?? null} />;
 }
 
-type FlowProps = { product: Product; company: Company; source: ApiReview | undefined };
+type FlowProps = { product: Product; company: Company; source: ApiReview | undefined; qrToken: string | null };
 
-function CreateReviewFlow({ product, company, source }: FlowProps) {
+function CreateReviewFlow({ product, company, source, qrToken }: FlowProps) {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList, 'CreateReview'>>();
   const productId = product.id;
@@ -226,9 +262,16 @@ function CreateReviewFlow({ product, company, source }: FlowProps) {
         comment: draft.comment.trim(),
         wouldBuyAgain: draft.wouldBuyAgain ?? false,
         media: draft.media.map((item) => ({ uri: item.uri, kind: item.kind })),
+        qrToken,
       });
-      const earned = created.rewards ?? { coins: 0, aprovPoints: 0, xp: 0 };
-      rewards = { coins: earned.coins, points: earned.aprovPoints, xp: earned.xp };
+      const earned = created.rewards;
+      rewards = {
+        coins: earned?.coins ?? 0,
+        points: earned?.aprovPoints ?? 0,
+        xp: earned?.xp ?? 0,
+        releasesAt: earned?.releasesAt ?? null,
+        verified: created.verified ?? false,
+      };
     } catch (error) {
       setPublishing(false);
       setPublishError(error instanceof ApiError ? error.message : 'Não deu para publicar agora. Tente de novo.');
@@ -260,7 +303,7 @@ function CreateReviewFlow({ product, company, source }: FlowProps) {
   return (
     <KeyboardAvoidingView
       style={styles.screen}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior="padding"
     >
       <View style={[styles.top, { paddingTop: insets.top + space.sm }]}>
         <View style={styles.topRow}>
@@ -377,6 +420,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     padding: space.lg,
+    gap: space.md,
     backgroundColor: colors.bg,
   },
   top: {

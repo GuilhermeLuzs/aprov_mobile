@@ -30,6 +30,11 @@ export type EarnedRewards = {
   xp: number;
 };
 
+export type PublishedRewards = EarnedRewards & {
+  releasesAt: string | null;
+  cancelled: boolean;
+};
+
 export type RewardPreview = {
   topics: RewardTopicStatus[];
   earned: EarnedRewards;

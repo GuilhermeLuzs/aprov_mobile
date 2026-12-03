@@ -35,4 +35,14 @@ export const size = {
   tabIndicator: 2,
   sheetMaxHeight: '85%',
   sheetHandle: { width: 40, height: 4 },
+  scanTab: { button: 60, lift: 22, ring: 4 },
+  camera: {
+    guideBorder: 3,
+    shutter: 72,
+    shutterBorder: 4,
+    mascot: 96,
+    scanWindow: 240,
+    scanCorner: 36,
+    scanCornerBorder: 4,
+  },
 } as const;

@@ -46,7 +46,14 @@ function toCompanies(api: ApiCompany[]): Company[] {
 }
 
 function toItemDetail(api: ApiItemDetail): ItemDetail {
-  return { product: productFromApi(api), company: companyFromSummary(api.company) };
+  return {
+    product: {
+      ...productFromApi(api),
+      requiresQr: api.requiresQr ?? false,
+      myReviewId: api.myReviewId ? String(api.myReviewId) : null,
+    },
+    company: companyFromSummary(api.company),
+  };
 }
 
 function toItemPage(api: ApiCompanyItems): ItemPage {

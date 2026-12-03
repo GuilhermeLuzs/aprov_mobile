@@ -47,7 +47,7 @@ export type ApiItem = {
   purchased?: boolean;
 };
 
-export type ApiItemDetail = ApiItem & { company: ApiCompanySummary };
+export type ApiItemDetail = ApiItem & { company: ApiCompanySummary; requiresQr?: boolean; myReviewId?: number | null };
 
 export type ApiItemCard = {
   id: number;

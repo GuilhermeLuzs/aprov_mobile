@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Flag } from 'lucide-react-native';
+import { Flag, QrCode } from 'lucide-react-native';
 import { colors, icon, radius, size, space, type } from '../theme';
 import type { Company, Product, Review, User } from '../types';
 import { isAnonymousAuthor } from '../store/session';
@@ -99,7 +99,15 @@ export function ReviewPost({
               avaliou <Text style={styles.contextStrong}>{product.title}</Text> · {company.name}
             </Text>
           ) : null}
-          <StarRating value={review.averageRating} size="sm" showValue />
+          <View style={styles.ratingRow}>
+            <StarRating value={review.averageRating} size="sm" showValue />
+            {review.verified ? (
+              <View style={styles.verified} accessibilityLabel="Item verificado pelo QR code">
+                <QrCode size={icon.size.sm} color={colors.agree} strokeWidth={icon.strokeWidth} />
+                <Text style={styles.verifiedText}>Item verificado</Text>
+              </View>
+            ) : null}
+          </View>
         </Pressable>
         {showAuthor ? null : reportButton}
       </View>
@@ -184,6 +192,22 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   context: { flex: 1, gap: space.xs },
+  ratingRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.sm },
+  verified: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs,
+    paddingHorizontal: space.sm,
+    paddingVertical: space.xs,
+    borderRadius: radius.pill,
+    backgroundColor: colors.agreeDim,
+  },
+  verifiedText: {
+    fontFamily: type.micro.family,
+    fontSize: type.micro.size,
+    lineHeight: type.micro.lineHeight,
+    color: colors.agree,
+  },
   contextText: {
     fontFamily: type.body.family,
     fontSize: type.body.size,

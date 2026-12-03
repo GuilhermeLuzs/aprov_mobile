@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { size, welcomeGradient, welcomeTextureOpacity } from '../theme';
@@ -25,10 +25,17 @@ const TEXTURE = [
 
 export function BrandBackdrop({ children, style, textured = true }: Props) {
   const gradientId = `backdrop${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const [area, setArea] = useState({ width: 0, height: 0 });
 
   return (
-    <View style={[styles.backdrop, style]}>
-      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
+    <View
+      style={[styles.backdrop, style]}
+      onLayout={(event) => {
+        const { width, height } = event.nativeEvent.layout;
+        setArea((current) => (current.width === width && current.height === height ? current : { width, height }));
+      }}
+    >
+      <Svg style={StyleSheet.absoluteFill} width={area.width} height={area.height}>
         <Defs>
           <LinearGradient id={gradientId} x1="0" y1="0" x2="0.4" y2="1">
             {welcomeGradient.map((color, index) => (
@@ -36,7 +43,7 @@ export function BrandBackdrop({ children, style, textured = true }: Props) {
             ))}
           </LinearGradient>
         </Defs>
-        <Rect width="100%" height="100%" fill={`url(#${gradientId})`} />
+        <Rect width={area.width} height={area.height} fill={`url(#${gradientId})`} />
       </Svg>
       {textured ? (
         <View
