@@ -60,6 +60,7 @@ export interface Review {
   authorId: string;
   createdAt: string;
   editedAt: string | null;
+  verified: boolean;
   versions: ReviewVersion[];
   title: string;
   characteristics: ReviewCharacteristic[];

@@ -3,14 +3,13 @@ import {
   FlatList,
   Image,
   KeyboardAvoidingView,
-  Platform,
   Pressable,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { useHeaderHeight } from '@react-navigation/elements';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Check, Flag, X } from 'lucide-react-native';
 import { ApiError, apiRemoveReviewAuthor } from '../../api';
 import {
@@ -50,7 +49,7 @@ export default function ReviewDetailsScreen() {
   const route = useRoute<RouteProp<ReviewDetailsParamList, 'ReviewDetails'>>();
   const navigation = useNavigation<ReviewDetailsNavigation>();
   const { reviewId } = route.params;
-  const insets = useSafeAreaInsets();
+  const headerHeight = useHeaderHeight();
   const me = useCurrentUser();
   const display = useReviewDisplay();
   const openMedia = useOpenMedia();
@@ -371,8 +370,8 @@ export default function ReviewDetailsScreen() {
   return (
     <KeyboardAvoidingView
       style={styles.screen}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? insets.top + size.control : 0}
+      behavior="padding"
+      keyboardVerticalOffset={headerHeight}
     >
       <FlatList
         ref={listRef}
@@ -443,6 +442,7 @@ export default function ReviewDetailsScreen() {
         editing={comments.editing}
         onCancelEdit={comments.cancelEditing}
         maxLength={COMMENT_MAX_LENGTH}
+        aboveTabBar
       />
       {report.sheet}
 

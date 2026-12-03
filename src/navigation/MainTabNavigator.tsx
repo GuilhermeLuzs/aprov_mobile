@@ -5,9 +5,12 @@ import type { MainTabParamList } from './types';
 import { FeedStackNavigator } from './FeedStackNavigator';
 import { HomeStackNavigator } from './HomeStackNavigator';
 import { ProfileStackNavigator } from './ProfileStackNavigator';
+import { ScanTabButton } from './ScanTabButton';
 import { ShopStackNavigator } from './ShopStackNavigator';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
+
+const NoScreen = () => null;
 
 export function MainTabNavigator() {
   return (
@@ -45,6 +48,11 @@ export function MainTabNavigator() {
             <Newspaper color={color} size={icon.size.lg} strokeWidth={icon.strokeWidth} />
           ),
         }}
+      />
+      <Tab.Screen
+        name="ScanTab"
+        component={NoScreen}
+        options={{ title: 'Ler QR code', tabBarButton: () => <ScanTabButton /> }}
       />
       <Tab.Screen
         name="ShopTab"

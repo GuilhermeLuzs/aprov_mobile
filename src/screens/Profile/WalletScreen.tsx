@@ -1,10 +1,12 @@
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { Award, ChevronRight, Store } from 'lucide-react-native';
+import { Award, ChevronRight, Clock, ShieldAlert, Store } from 'lucide-react-native';
 import { Button, CoinBadge, EmptyState, SectionHeader } from '../../components';
 import type { ProfileStackNavigation } from '../../navigation/types';
 import { colors, icon, radius, space, type } from '../../theme';
-import { useWallet } from '../../queries/wallet';
+import { useWallet, type AccountStanding, type HeldReward } from '../../queries/wallet';
+import { REPORT_REASON_LABEL } from '../../types';
+import { formatMomentDayMonth } from '../../utils/date';
 import { formatInt } from '../../utils/format';
 
 export default function WalletScreen() {
@@ -44,6 +46,10 @@ export default function WalletScreen() {
           style={styles.spendButton}
         />
       </View>
+
+      <AccountStandingCard account={wallet.account} />
+
+      {wallet.held.length > 0 ? <HeldRewards held={wallet.held} /> : null}
 
       <View style={styles.section}>
         <SectionHeader title="Moedas das empresas" />
@@ -109,6 +115,68 @@ export default function WalletScreen() {
   );
 }
 
+function HeldRewards({ held }: { held: HeldReward[] }) {
+  return (
+    <View>
+      <View style={styles.section}>
+        <SectionHeader title="A liberar" />
+        <Text style={styles.sectionHint}>
+          Moedas e pontos de avaliação caem na carteira depois de um prazo para denúncias.
+        </Text>
+      </View>
+      <View style={styles.heldList}>
+        {held.map((reward) => (
+          <View key={reward.reviewId} style={styles.heldRow}>
+            <Clock size={icon.size.md} color={colors.inkMuted} strokeWidth={icon.strokeWidth} />
+            <View style={styles.coinText}>
+              <Text style={styles.coinName} numberOfLines={1}>
+                {reward.itemTitle ?? 'Item removido'}
+              </Text>
+              <Text style={styles.companyName} numberOfLines={1}>
+                {[
+                  reward.coins > 0 ? `${formatInt(reward.coins)} moedas` : null,
+                  reward.aprovPoints > 0 ? `${formatInt(reward.aprovPoints)} pontos` : null,
+                ]
+                  .filter(Boolean)
+                  .join(' e ')}
+                {reward.companyName ? ` · ${reward.companyName}` : ''}
+              </Text>
+            </View>
+            <Text style={styles.heldDate}>{formatMomentDayMonth(reward.releasesAt)}</Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function AccountStandingCard({ account }: { account: AccountStanding }) {
+  if (account.strikes.length === 0 && !account.blockedUntil) return null;
+
+  return (
+    <View style={styles.standing}>
+      <View style={styles.pointsRow}>
+        <ShieldAlert size={icon.size.md} color={colors.disagree} strokeWidth={icon.strokeWidth} />
+        <Text style={styles.standingTitle}>
+          {account.blockedUntil
+            ? `Sem avaliar e comentar até ${formatMomentDayMonth(account.blockedUntil)}`
+            : `${account.strikes.length} de ${account.strikesToBlock} marcas na conta`}
+        </Text>
+      </View>
+      <Text style={styles.standingText}>
+        Cada denúncia procedente contra você vira uma marca, que vence em 90 dias. Com {account.strikesToBlock}{' '}
+        marcas, a conta fica 7 dias sem avaliar nem comentar.
+      </Text>
+      {account.strikes.map((strike) => (
+        <Text key={`${strike.target}-${strike.expiresAt}`} style={styles.standingItem}>
+          {REPORT_REASON_LABEL[strike.reason]} em {strike.target === 'review' ? 'avaliação' : 'comentário'}, vence em{' '}
+          {formatMomentDayMonth(strike.expiresAt)}
+        </Text>
+      ))}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   content: { padding: space.lg, paddingBottom: space.xxl },
@@ -147,6 +215,49 @@ const styles = StyleSheet.create({
     color: colors.inkMuted,
   },
   separator: { height: space.sm },
+  heldList: { gap: space.sm },
+  heldRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    padding: space.md,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  heldDate: {
+    fontFamily: type.numeric.family,
+    fontSize: type.numeric.size,
+    lineHeight: type.numeric.lineHeight,
+    color: colors.inkMuted,
+  },
+  standing: {
+    marginTop: space.lg,
+    padding: space.lg,
+    borderRadius: radius.card,
+    backgroundColor: colors.disagreeDim,
+    gap: space.sm,
+  },
+  standingTitle: {
+    flex: 1,
+    fontFamily: type.subtitle.family,
+    fontSize: type.subtitle.size,
+    lineHeight: type.subtitle.lineHeight,
+    color: colors.ink,
+  },
+  standingText: {
+    fontFamily: type.caption.family,
+    fontSize: type.caption.size,
+    lineHeight: type.caption.lineHeight,
+    color: colors.inkMuted,
+  },
+  standingItem: {
+    fontFamily: type.caption.family,
+    fontSize: type.caption.size,
+    lineHeight: type.caption.lineHeight,
+    color: colors.ink,
+  },
   coinRow: {
     flexDirection: 'row',
     alignItems: 'center',

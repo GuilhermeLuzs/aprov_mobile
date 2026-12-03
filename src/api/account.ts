@@ -1,7 +1,7 @@
-import { Platform } from 'react-native';
 import type { CollectionVisibility } from '../types';
 import type { ApiCustomer } from './auth';
 import { apiRequest } from './client';
+import { appendUpload } from './upload';
 
 export async function apiUpdateProfile(profile: { name: string; username: string; bio: string }): Promise<ApiCustomer> {
   return apiRequest('me/profile', { method: 'PATCH', body: profile });
@@ -13,12 +13,7 @@ export async function apiUpdatePrivacy(collectionsVisibility: CollectionVisibili
 
 export async function apiUploadAvatar(uri: string): Promise<ApiCustomer> {
   const form = new FormData();
-  if (Platform.OS === 'web') {
-    const blob = await fetch(uri).then((response) => response.blob());
-    form.append('avatar', blob, 'avatar.jpg');
-  } else {
-    form.append('avatar', { uri, name: 'avatar.jpg', type: 'image/jpeg' } as unknown as Blob);
-  }
+  await appendUpload(form, 'avatar', { uri, name: 'avatar.jpg', type: 'image/jpeg' });
   return apiRequest('me/avatar', { method: 'POST', body: form });
 }
 

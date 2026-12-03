@@ -114,6 +114,7 @@ export function buildReview(draft: Draft, product: Product, id: string, authorId
     authorId,
     createdAt: new Date().toISOString(),
     editedAt: null,
+    verified: false,
     versions: [],
     title: '',
     characteristics: REVIEW_CHARACTERISTIC_KEYS.map((key) => ({

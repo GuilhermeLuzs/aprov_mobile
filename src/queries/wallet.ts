@@ -1,14 +1,36 @@
 import { useQuery } from '@tanstack/react-query';
-import { apiWallet, type ApiWallet } from '../api';
+import { apiWallet, type ApiAccountStanding, type ApiHeldReward, type ApiWallet } from '../api';
 import type { Company } from '../types';
 import { queryClient, queryKeys } from './client';
 import { companyFromSummary } from './mappers';
 
 export type CoinBalance = { companyId: string; amount: number; debt: number; couponCount: number; company: Company | undefined };
 
-export type Wallet = { aprovPoints: number; aprovPointsDebt: number; xp: number; level: number; coins: CoinBalance[] };
+export type HeldReward = ApiHeldReward;
 
-export const EMPTY_WALLET: Wallet = { aprovPoints: 0, aprovPointsDebt: 0, xp: 0, level: 1, coins: [] };
+export type AccountStanding = ApiAccountStanding;
+
+export type Wallet = {
+  aprovPoints: number;
+  aprovPointsDebt: number;
+  xp: number;
+  level: number;
+  coins: CoinBalance[];
+  held: HeldReward[];
+  account: AccountStanding;
+};
+
+const CLEAN_ACCOUNT: AccountStanding = { strikes: [], strikesToBlock: 3, blockedUntil: null };
+
+export const EMPTY_WALLET: Wallet = {
+  aprovPoints: 0,
+  aprovPointsDebt: 0,
+  xp: 0,
+  level: 1,
+  coins: [],
+  held: [],
+  account: CLEAN_ACCOUNT,
+};
 
 function toWallet(api: ApiWallet): Wallet {
   return {
@@ -23,6 +45,8 @@ function toWallet(api: ApiWallet): Wallet {
       couponCount: c.couponCount ?? 0,
       company: c.company ? companyFromSummary(c.company) : undefined,
     })),
+    held: api.held ?? [],
+    account: api.account ?? CLEAN_ACCOUNT,
   };
 }
 

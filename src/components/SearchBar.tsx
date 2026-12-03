@@ -28,6 +28,7 @@ export function SearchBar({ placeholder, onPress, value, onChangeText, autoFocus
           autoFocus={autoFocus}
           returnKeyType="search"
           autoCorrect={false}
+          numberOfLines={1}
         />
       ) : (
         <Text style={styles.placeholder} numberOfLines={1}>

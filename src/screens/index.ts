@@ -30,3 +30,4 @@ export { default as CompanyCouponsScreen } from './Shop/CompanyCouponsScreen';
 export { default as AccessoryListScreen } from './Shop/AccessoryListScreen';
 export { default as CouponSearchScreen } from './Shop/CouponSearchScreen';
 export { default as MauricioChatScreen } from './CreateReview/MauricioChatScreen';
+export { default as QrScannerScreen } from './QrScanner/QrScannerScreen';

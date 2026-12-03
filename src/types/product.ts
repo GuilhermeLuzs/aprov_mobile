@@ -25,5 +25,6 @@ export interface Product {
   xpReward: number;
   savedByCurrentUser: boolean;
   purchasedByCurrentUser: boolean;
-  reviewedByCurrentUser: boolean;
+  myReviewId: string | null;
+  requiresQr: boolean;
 }

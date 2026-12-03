@@ -1,12 +1,13 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Award } from 'lucide-react-native';
+import { Award, QrCode } from 'lucide-react-native';
 import { Button, MauricioMascot, RewardAmount } from '../../components';
-import { colors, radius, size, space, type } from '../../theme';
+import { colors, icon, radius, size, space, type } from '../../theme';
 import { xpPerLevel } from '../../mocks';
 import { useWallet } from '../../queries/wallet';
 import { levelProgress } from '../../utils/level';
 import { formatInt } from '../../utils/format';
+import { formatMomentDayMonth } from '../../utils/date';
 import type { Company } from '../../types';
 import type { Rewards } from './rewards';
 
@@ -40,6 +41,20 @@ export function Conclusion({ company, rewards, onViewReview, onReviewAnother }: 
           />
           <RewardAmount amount={rewards.points} label="pontos APROV" icon={Award} tone="onBrand" />
         </View>
+
+        {rewards.releasesAt ? (
+          <Text style={styles.hold}>
+            As moedas e os pontos caem na carteira em {formatMomentDayMonth(rewards.releasesAt)}, depois de um prazo
+            para denúncias.
+          </Text>
+        ) : null}
+
+        {rewards.verified ? (
+          <View style={styles.verified}>
+            <QrCode size={icon.size.sm} color={colors.surface} strokeWidth={icon.strokeWidth} />
+            <Text style={styles.verifiedText}>Item verificado pelo QR code</Text>
+          </View>
+        ) : null}
 
         <View style={styles.level}>
           <Text style={styles.levelTitle}>
@@ -95,6 +110,30 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     justifyContent: 'center',
     gap: space.xl,
+  },
+  hold: {
+    marginTop: space.md,
+    textAlign: 'center',
+    fontFamily: type.caption.family,
+    fontSize: type.caption.size,
+    lineHeight: type.caption.lineHeight,
+    color: colors.surface,
+  },
+  verified: {
+    marginTop: space.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs,
+    paddingHorizontal: space.md,
+    paddingVertical: space.xs,
+    borderRadius: radius.pill,
+    backgroundColor: colors.primaryPress,
+  },
+  verifiedText: {
+    fontFamily: type.micro.family,
+    fontSize: type.micro.size,
+    lineHeight: type.micro.lineHeight,
+    color: colors.surface,
   },
   level: {
     marginTop: space.xl,

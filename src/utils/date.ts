@@ -31,6 +31,13 @@ export function formatDayMonth(isoDay: string): string {
   return `${day}/${month}`;
 }
 
+export function formatMomentDayMonth(iso: string): string {
+  const moment = new Date(iso);
+  const day = String(moment.getDate()).padStart(2, '0');
+  const month = String(moment.getMonth() + 1).padStart(2, '0');
+  return `${day}/${month}`;
+}
+
 export function byNewest(a: { createdAt: string }, b: { createdAt: string }): number {
   return Date.parse(b.createdAt) - Date.parse(a.createdAt);
 }

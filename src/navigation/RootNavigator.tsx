@@ -10,6 +10,7 @@ import {
   CreateReviewScreen,
   LoginScreen,
   MauricioChatScreen,
+  QrScannerScreen,
   MediaViewerScreen,
   ProductMediaScreen,
 } from '../screens';
@@ -51,6 +52,11 @@ export function RootNavigator({ initialRoute }: Props) {
           name="CreateReview"
           component={CreateReviewScreen}
           options={{ headerShown: false, presentation: 'fullScreenModal', gestureEnabled: false }}
+        />
+        <Stack.Screen
+          name="QrScanner"
+          component={QrScannerScreen}
+          options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }}
         />
         <Stack.Screen
           name="MauricioChat"

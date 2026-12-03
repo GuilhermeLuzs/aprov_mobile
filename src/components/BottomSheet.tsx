@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X } from 'lucide-react-native';
 import { colors, icon, radius, size, space, type } from '../theme';
@@ -26,11 +26,15 @@ export function BottomSheet({
   const insets = useSafeAreaInsets();
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        style={styles.root}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      statusBarTranslucent
+      navigationBarTranslucent
+      onRequestClose={onClose}
+    >
+      <KeyboardAvoidingView style={styles.root} behavior="padding">
         <Pressable
           style={styles.scrim}
           onPress={onClose}
@@ -41,7 +45,8 @@ export function BottomSheet({
         <View
           style={[
             styles.sheet,
-            tall ? styles.sheetTall : { paddingBottom: insets.bottom + space.md },
+            tall ? styles.sheetTall : null,
+            !tall && !footer ? { paddingBottom: insets.bottom + space.md } : null,
           ]}
         >
           <View style={styles.handle} />
@@ -60,7 +65,9 @@ export function BottomSheet({
 
           <View style={[styles.body, tall && styles.bodyTall]}>{children}</View>
 
-          {footer ? <View style={styles.footer}>{footer}</View> : null}
+          {footer ? (
+            <View style={[styles.footer, { paddingBottom: insets.bottom + space.md }]}>{footer}</View>
+          ) : null}
         </View>
       </KeyboardAvoidingView>
     </Modal>
