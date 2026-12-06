@@ -11,6 +11,8 @@ export interface CouponRedemption {
   id: string;
   couponId: string;
   title: string;
+  description: string | null;
+  validUntil: string | null;
   companyName: string;
   code: string;
   redeemedAt: string;

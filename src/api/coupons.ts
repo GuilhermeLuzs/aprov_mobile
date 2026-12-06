@@ -16,6 +16,8 @@ export type ApiRedemption = {
   id: number;
   couponId: number;
   title: string | null;
+  description: string | null;
+  validUntil: string | null;
   company: ApiCompanySummary;
   code: string;
   coinsSpent: number;

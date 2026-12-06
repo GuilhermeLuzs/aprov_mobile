@@ -1,5 +1,6 @@
 import type { ProductKind, PublishedRewards } from '../types';
 import type { ApiCompanySummary, ApiPage, ApiTag } from './catalog';
+import type { ApiBadge } from './badges';
 import { apiRequest } from './client';
 import { appendUpload } from './upload';
 
@@ -79,6 +80,7 @@ export type ApiReview = {
   commentCount?: number;
   myVote?: ApiVote | null;
   votesByVersion?: ApiVoteTally[];
+  earnedBadges?: ApiBadge[];
   createdAt: string;
   editedAt: string | null;
 };

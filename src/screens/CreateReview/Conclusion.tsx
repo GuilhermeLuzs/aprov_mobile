@@ -1,14 +1,14 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Award, QrCode } from 'lucide-react-native';
-import { Button, MauricioMascot, RewardAmount } from '../../components';
+import { BadgeIcon, Button, MauricioMascot, RewardAmount } from '../../components';
 import { colors, icon, radius, size, space, type } from '../../theme';
 import { xpPerLevel } from '../../mocks';
 import { useWallet } from '../../queries/wallet';
 import { levelProgress } from '../../utils/level';
 import { formatInt } from '../../utils/format';
 import { formatMomentDayMonth } from '../../utils/date';
-import type { Company } from '../../types';
+import { BADGE_TIER_LABEL, type Company } from '../../types';
 import type { Rewards } from './rewards';
 
 type Props = {
@@ -53,6 +53,28 @@ export function Conclusion({ company, rewards, onViewReview, onReviewAnother }: 
           <View style={styles.verified}>
             <QrCode size={icon.size.sm} color={colors.surface} strokeWidth={icon.strokeWidth} />
             <Text style={styles.verifiedText}>Item verificado pelo QR code</Text>
+          </View>
+        ) : null}
+
+        {rewards.badges.length > 0 ? (
+          <View style={styles.badges}>
+            <Text style={styles.badgesTitle}>
+              {rewards.badges.length === 1 ? 'Badge conquistada!' : `${rewards.badges.length} badges conquistadas!`}
+            </Text>
+            {rewards.badges.map((badge) => (
+              <View key={badge.id} style={styles.badgeRow}>
+                <BadgeIcon badge={badge} variant="tile" />
+                <View style={styles.badgeInfo}>
+                  <Text style={styles.badgeName}>
+                    {badge.name} · {BADGE_TIER_LABEL[badge.tier]}
+                    {badge.company ? ` · ${badge.company.name}` : ''}
+                  </Text>
+                  <Text style={styles.badgeReward}>
+                    +{formatInt(badge.points)} pontos APROV e +{formatInt(badge.xp)} XP
+                  </Text>
+                </View>
+              </View>
+            ))}
           </View>
         ) : null}
 
@@ -134,6 +156,42 @@ const styles = StyleSheet.create({
     fontSize: type.micro.size,
     lineHeight: type.micro.lineHeight,
     color: colors.surface,
+  },
+  badges: {
+    marginTop: space.lg,
+    alignSelf: 'stretch',
+    gap: space.sm,
+    padding: space.md,
+    borderRadius: radius.card,
+    backgroundColor: colors.primaryPress,
+  },
+  badgesTitle: {
+    textAlign: 'center',
+    fontFamily: type.subtitle.family,
+    fontSize: type.subtitle.size,
+    lineHeight: type.subtitle.lineHeight,
+    color: colors.surface,
+  },
+  badgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+  },
+  badgeInfo: {
+    flex: 1,
+    gap: space.xs,
+  },
+  badgeName: {
+    fontFamily: type.bodyBold.family,
+    fontSize: type.bodyBold.size,
+    lineHeight: type.bodyBold.lineHeight,
+    color: colors.surface,
+  },
+  badgeReward: {
+    fontFamily: type.caption.family,
+    fontSize: type.caption.size,
+    lineHeight: type.caption.lineHeight,
+    color: colors.valueDim,
   },
   level: {
     marginTop: space.xl,

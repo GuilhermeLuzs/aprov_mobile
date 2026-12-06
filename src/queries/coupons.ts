@@ -24,6 +24,8 @@ function redemptionFromApi(redemption: ApiRedemption): CouponRedemption {
     id: String(redemption.id),
     couponId: String(redemption.couponId),
     title: redemption.title ?? 'Cupom',
+    description: redemption.description,
+    validUntil: redemption.validUntil,
     companyName: redemption.company.name,
     code: redemption.code,
     redeemedAt: redemption.redeemedAt,

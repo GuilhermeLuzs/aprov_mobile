@@ -31,6 +31,11 @@ export function formatDayMonth(isoDay: string): string {
   return `${day}/${month}`;
 }
 
+export function isPastDay(isoDay: string, now: Date = new Date()): boolean {
+  const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
+  return isoDay.slice(0, 10) < today;
+}
+
 export function formatMomentDayMonth(iso: string): string {
   const moment = new Date(iso);
   const day = String(moment.getDate()).padStart(2, '0');

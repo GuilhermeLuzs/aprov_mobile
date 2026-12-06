@@ -1,6 +1,6 @@
-import type { RewardTopicStatus } from '../../types';
+import type { Badge, RewardTopicStatus } from '../../types';
 
-export type Rewards = { coins: number; points: number; xp: number; releasesAt: string | null; verified: boolean };
+export type Rewards = { coins: number; points: number; xp: number; releasesAt: string | null; verified: boolean; badges: Badge[] };
 
 export type StepReward = { id: string; rule: string; amount: string; done: boolean; checkedOnPublish: boolean };
 
