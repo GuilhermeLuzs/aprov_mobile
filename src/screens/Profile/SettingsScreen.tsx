@@ -132,8 +132,8 @@ export default function SettingsScreen() {
         }
       >
         <Text style={styles.sheetText}>
-          Seu perfil, suas avaliações e seus comentários somem da APROV, e você não consegue mais
-          entrar com esta conta.
+          Seu perfil e seus comentários somem da APROV. Suas avaliações continuam, sem o seu nome, e
+          você não consegue mais entrar com esta conta.
         </Text>
       </BottomSheet>
     </>
