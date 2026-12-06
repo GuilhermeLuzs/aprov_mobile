@@ -1,7 +1,7 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { colors, radius, space, type } from '../theme';
 import type { CouponRedemption } from '../types';
-import { formatRelativeTime } from '../utils/date';
+import { formatDayMonth, formatRelativeTime, isPastDay } from '../utils/date';
 import { BottomSheet } from './BottomSheet';
 
 type Props = {
@@ -17,6 +17,7 @@ export function RedemptionsSheet({ redemptions, onClose }: Props) {
           <Text style={styles.empty}>Nenhum cupom resgatado ainda.</Text>
         ) : (
           redemptions.map((redemption) => {
+            const expired = redemption.validUntil !== null && isPastDay(redemption.validUntil);
             return (
               <View key={redemption.id} style={styles.row}>
                 <Text style={styles.title} numberOfLines={1}>
@@ -25,9 +26,15 @@ export function RedemptionsSheet({ redemptions, onClose }: Props) {
                 <Text style={styles.caption} numberOfLines={1}>
                   {redemption.companyName} · resgatado {formatRelativeTime(redemption.redeemedAt)}
                 </Text>
-                <Text style={styles.code} selectable>
+                {redemption.description ? <Text style={styles.caption}>{redemption.description}</Text> : null}
+                <Text style={[styles.code, expired && styles.codeExpired]} selectable>
                   {redemption.code}
                 </Text>
+                {redemption.validUntil ? (
+                  <Text style={[styles.validity, expired && styles.expired]}>
+                    {expired ? `Vencido em ${formatDayMonth(redemption.validUntil)}` : `Válido até ${formatDayMonth(redemption.validUntil)}`}
+                  </Text>
+                ) : null}
               </View>
             );
           })
@@ -71,5 +78,18 @@ const styles = StyleSheet.create({
     fontSize: type.numeric.size,
     lineHeight: type.numeric.lineHeight,
     color: colors.primary,
+  },
+  codeExpired: {
+    color: colors.inkMuted,
+    textDecorationLine: 'line-through',
+  },
+  validity: {
+    fontFamily: type.micro.family,
+    fontSize: type.micro.size,
+    lineHeight: type.micro.lineHeight,
+    color: colors.inkMuted,
+  },
+  expired: {
+    color: colors.disagree,
   },
 });
