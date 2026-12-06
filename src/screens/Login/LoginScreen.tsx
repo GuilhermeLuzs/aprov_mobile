@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   BackHandler,
   KeyboardAvoidingView,
@@ -18,10 +18,26 @@ import {
   MauricioMascot,
   TextField,
 } from '../../components';
+import { ApiError, apiForgotPassword } from '../../api';
 import { colors, radius, size, space, type } from '../../theme';
 import { signIn, type SignInResult } from '../../store/session';
 import type { RootStackParamList } from '../../navigation/types';
 import { useKeyboardVisible } from '../../utils/useKeyboardVisible';
+import { isValidEmail } from '../../utils/validation';
+
+type SheetMode = 'login' | 'recover' | 'sent';
+
+const GREETING: Record<SheetMode, string> = {
+  login: 'Que bom te ver de novo!',
+  recover: 'Acontece! Vamos criar uma senha nova.',
+  sent: 'O link já está a caminho do seu e-mail.',
+};
+
+const SHEET_TITLE: Record<SheetMode, string> = {
+  login: 'Entrar',
+  recover: 'Recuperar senha',
+  sent: 'Confira o seu e-mail',
+};
 
 const SIGN_IN_ERROR: Record<Exclude<SignInResult, 'ok'>, string> = {
   invalid: 'E-mail ou senha incorretos.',
@@ -34,6 +50,7 @@ export default function LoginScreen() {
   const keyboardVisible = useKeyboardVisible();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList, 'Login'>>();
   const [formOpen, setFormOpen] = useState(false);
+  const [mode, setMode] = useState<SheetMode>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -41,14 +58,45 @@ export default function LoginScreen() {
 
   const canSubmit = email.trim() !== '' && password !== '' && !submitting;
 
+  const goBack = useCallback(() => {
+    setError(null);
+    if (mode === 'login') {
+      setFormOpen(false);
+      return;
+    }
+    setMode('login');
+  }, [mode]);
+
   useEffect(() => {
     if (!formOpen) return;
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      setFormOpen(false);
+      goBack();
       return true;
     });
     return () => subscription.remove();
-  }, [formOpen]);
+  }, [formOpen, goBack]);
+
+  const openRecovery = () => {
+    setError(null);
+    setMode('recover');
+  };
+
+  const requestLink = async () => {
+    if (!isValidEmail(email)) {
+      setError('Informe um e-mail válido.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await apiForgotPassword(email.trim());
+      setError(null);
+      setMode('sent');
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : 'Algo deu errado. Tente de novo.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const submit = async () => {
     if (!canSubmit) return;
@@ -76,7 +124,7 @@ export default function LoginScreen() {
         {formOpen && keyboardVisible ? null : formOpen ? (
           <View style={styles.greeting}>
             <MauricioBubble
-              text="Que bom te ver de novo!"
+              text={GREETING[mode]}
               mascotSize={size.welcome.mascot.medium}
               skin="mauricio"
               outlined
@@ -97,48 +145,92 @@ export default function LoginScreen() {
               showsVerticalScrollIndicator={false}
             >
               <View style={styles.sheetHeader}>
-                <Text style={styles.sheetTitle}>Entrar</Text>
-                <Button label="Voltar" variant="text" size="sm" onPress={() => setFormOpen(false)} />
+                <Text style={styles.sheetTitle}>{SHEET_TITLE[mode]}</Text>
+                <Button label="Voltar" variant="text" size="sm" onPress={goBack} />
               </View>
-              <View style={styles.form}>
-                <TextField
-                  label="E-mail"
-                  value={email}
-                  onChangeText={(text) => {
-                    setEmail(text);
-                    setError(null);
-                  }}
-                  placeholder="voce@email.com"
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  autoComplete="email"
-                  returnKeyType="next"
-                />
-                <TextField
-                  label="Senha"
-                  value={password}
-                  onChangeText={(text) => {
-                    setPassword(text);
-                    setError(null);
-                  }}
-                  secure
-                  autoCapitalize="none"
-                  autoComplete="password"
-                  returnKeyType="go"
-                  onSubmitEditing={submit}
-                />
-                {error ? <Text style={styles.error}>{error}</Text> : null}
-              </View>
-              <Button
-                label={submitting ? 'Entrando...' : 'Entrar'}
-                fullWidth
-                disabled={!canSubmit}
-                onPress={submit}
-              />
-              <View style={styles.signUp}>
-                <Text style={styles.signUpText}>Ainda não tem conta?</Text>
-                <Button label="Criar conta" variant="text" onPress={openSignUp} />
-              </View>
+              {mode === 'recover' ? (
+                <>
+                  <Text style={styles.hint}>Informe o e-mail da sua conta. Enviamos um link para você criar uma senha nova.</Text>
+                  <View style={styles.form}>
+                    <TextField
+                      label="E-mail"
+                      value={email}
+                      onChangeText={(text) => {
+                        setEmail(text);
+                        setError(null);
+                      }}
+                      placeholder="voce@email.com"
+                      keyboardType="email-address"
+                      autoCapitalize="none"
+                      autoComplete="email"
+                      returnKeyType="send"
+                      onSubmitEditing={requestLink}
+                    />
+                    {error ? <Text style={styles.error}>{error}</Text> : null}
+                  </View>
+                  <Button
+                    label={submitting ? 'Enviando...' : 'Enviar link'}
+                    fullWidth
+                    disabled={email.trim() === '' || submitting}
+                    onPress={requestLink}
+                  />
+                </>
+              ) : null}
+              {mode === 'sent' ? (
+                <>
+                  <Text style={styles.hint}>
+                    Se houver uma conta da APROV com {email.trim()}, enviamos um link para criar uma senha nova. Ele vale
+                    por 60 minutos. Não chegou? Veja a caixa de spam ou peça de novo daqui a um minuto.
+                  </Text>
+                  <Button label="Voltar para o login" fullWidth onPress={goBack} />
+                </>
+              ) : null}
+              {mode === 'login' ? (
+                <>
+                  <View style={styles.form}>
+                    <TextField
+                      label="E-mail"
+                      value={email}
+                      onChangeText={(text) => {
+                        setEmail(text);
+                        setError(null);
+                      }}
+                      placeholder="voce@email.com"
+                      keyboardType="email-address"
+                      autoCapitalize="none"
+                      autoComplete="email"
+                      returnKeyType="next"
+                    />
+                    <TextField
+                      label="Senha"
+                      value={password}
+                      onChangeText={(text) => {
+                        setPassword(text);
+                        setError(null);
+                      }}
+                      secure
+                      autoCapitalize="none"
+                      autoComplete="password"
+                      returnKeyType="go"
+                      onSubmitEditing={submit}
+                    />
+                    {error ? <Text style={styles.error}>{error}</Text> : null}
+                    <View style={styles.forgot}>
+                      <Button label="Esqueci minha senha" variant="text" size="sm" onPress={openRecovery} />
+                    </View>
+                  </View>
+                  <Button
+                    label={submitting ? 'Entrando...' : 'Entrar'}
+                    fullWidth
+                    disabled={!canSubmit}
+                    onPress={submit}
+                  />
+                  <View style={styles.signUp}>
+                    <Text style={styles.signUpText}>Ainda não tem conta?</Text>
+                    <Button label="Criar conta" variant="text" onPress={openSignUp} />
+                  </View>
+                </>
+              ) : null}
             </ScrollView>
           </View>
         ) : (
@@ -189,6 +281,13 @@ const styles = StyleSheet.create({
     fontSize: type.body.size,
     lineHeight: type.body.lineHeight,
     color: colors.disagree,
+  },
+  forgot: { alignItems: 'flex-end' },
+  hint: {
+    fontFamily: type.body.family,
+    fontSize: type.body.size,
+    lineHeight: type.body.lineHeight,
+    color: colors.inkMuted,
   },
   signUp: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs },
   signUpText: {
