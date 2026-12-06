@@ -1,4 +1,5 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
 import { CircleUserRound, House, Newspaper, Store } from 'lucide-react-native';
 import { colors, icon, type } from '../theme';
 import type { MainTabParamList } from './types';
@@ -12,22 +13,25 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 
 const NoScreen = () => null;
 
+const SCREENS_WITHOUT_TAB_BAR = new Set(['ReviewDetails']);
+
 export function MainTabNavigator() {
   return (
     <Tab.Navigator
-      screenOptions={{
+      screenOptions={({ route }) => ({
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.inkFaint,
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
+          display: SCREENS_WITHOUT_TAB_BAR.has(getFocusedRouteNameFromRoute(route) ?? '') ? 'none' : 'flex',
         },
         tabBarLabelStyle: {
           fontFamily: type.micro.family,
           fontSize: type.micro.size,
         },
-      }}
+      })}
     >
       <Tab.Screen
         name="HomeTab"

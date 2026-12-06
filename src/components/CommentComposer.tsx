@@ -12,7 +12,6 @@ type Props = {
   editing?: boolean;
   onCancelEdit?: () => void;
   maxLength: number;
-  aboveTabBar?: boolean;
 };
 
 export function CommentComposer({
@@ -24,13 +23,12 @@ export function CommentComposer({
   editing = false,
   onCancelEdit,
   maxLength,
-  aboveTabBar = false,
 }: Props) {
   const insets = useSafeAreaInsets();
   const canSend = value.trim() !== '';
 
   return (
-    <View style={[styles.wrap, { paddingBottom: (aboveTabBar ? 0 : insets.bottom) + space.sm }]}>
+    <View style={[styles.wrap, { paddingBottom: insets.bottom + space.sm }]}>
       {editing ? (
         <View style={styles.replying}>
           <Text style={styles.replyingText} numberOfLines={1}>
