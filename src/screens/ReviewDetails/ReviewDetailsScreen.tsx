@@ -442,7 +442,6 @@ export default function ReviewDetailsScreen() {
         editing={comments.editing}
         onCancelEdit={comments.cancelEditing}
         maxLength={COMMENT_MAX_LENGTH}
-        aboveTabBar
       />
       {report.sheet}
 
