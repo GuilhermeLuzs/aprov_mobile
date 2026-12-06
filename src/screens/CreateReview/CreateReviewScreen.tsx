@@ -18,6 +18,7 @@ import type { Company, Product, RewardPreview } from '../../types';
 import type { RootStackParamList } from '../../navigation/types';
 import { useItem } from '../../queries/catalog';
 import { refreshAfterReviewChange } from '../../queries/client';
+import { badgeFromApi } from '../../queries/mappers';
 import { useReviewSource } from '../../queries/reviews';
 import {
   TOTAL_STEPS,
@@ -271,6 +272,7 @@ function CreateReviewFlow({ product, company, source, qrToken }: FlowProps) {
         xp: earned?.xp ?? 0,
         releasesAt: earned?.releasesAt ?? null,
         verified: created.verified ?? false,
+        badges: (created.earnedBadges ?? []).map(badgeFromApi),
       };
     } catch (error) {
       setPublishing(false);
