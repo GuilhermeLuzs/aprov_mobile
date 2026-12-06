@@ -1,5 +1,5 @@
 export { ApiError, NetworkError, apiRequest, onUnauthorized } from './client';
-export { apiLogin, apiLogout, apiMe, apiRegister, type ApiCustomer, type RegisterPayload } from './auth';
+export { apiForgotPassword, apiLogin, apiLogout, apiMe, apiRegister, type ApiCustomer, type RegisterPayload } from './auth';
 export {
   apiCreateReview,
   apiCustomerReviews,

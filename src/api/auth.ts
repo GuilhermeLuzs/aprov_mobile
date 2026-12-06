@@ -62,3 +62,7 @@ export async function apiLogout(): Promise<void> {
 export async function apiMe(): Promise<ApiCustomer> {
   return apiRequest<ApiCustomer>('me', { auth: true });
 }
+
+export async function apiForgotPassword(email: string): Promise<void> {
+  await apiRequest<null>('password/forgot', { method: 'POST', body: { email }, auth: false });
+}
