@@ -1,12 +1,13 @@
 import { useCallback, useRef, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import {
   ArrowDown,
   ArrowLeft,
   ArrowRight,
   ArrowUp,
+  Box,
   X,
   ZoomIn,
   ZoomOut,
@@ -16,6 +17,8 @@ import { Button, MauricioMascot } from '../../../components';
 import { colors, icon, radius, size, space, type } from '../../../theme';
 import type { CameraHint } from '../../../api';
 import { useCenteringGuide, type GuideReading } from './useCenteringGuide';
+import { GuideModel, guideModelsEnabled } from './GuideModel';
+import { useGuide3d } from './useGuide3d';
 
 export type CapturedPhoto = { uri: string; width: number; height: number };
 
@@ -85,7 +88,12 @@ function largestPictureSize(sizes: string[]): string | undefined {
 export function GuidedCameraModal({ visible, onClose, onCapture }: Props) {
   return (
     <Modal visible={visible} animationType="slide" statusBarTranslucent onRequestClose={onClose}>
-      {visible ? <GuidedCamera onClose={onClose} onCapture={onCapture} /> : null}
+      {/* O Modal é outra janela no Android: sem um provider próprio, as
+          medidas da área segura chegam zeradas e os botões ficam embaixo da
+          barra de status. */}
+      <SafeAreaProvider>
+        {visible ? <GuidedCamera onClose={onClose} onCapture={onCapture} /> : null}
+      </SafeAreaProvider>
     </Modal>
   );
 }
@@ -103,6 +111,9 @@ function GuidedCamera({ onClose, onCapture }: Omit<Props, 'visible'>) {
   const centered = reading.status === 'centered';
   const tint = guideColor(reading.status);
   const HintIcon = reading.hint ? HINT_ICON[reading.hint] : null;
+  const [model3dOn, toggle3d] = useGuide3d();
+  const show3d = guideModelsEnabled && model3dOn;
+  const mascot2d = <MauricioMascot size={size.camera.mascot} mood={centered ? 'starry' : 'confused'} />;
 
   const onCameraReady = useCallback(async () => {
     const sizes = await cameraRef.current?.getAvailablePictureSizesAsync().catch(() => []);
@@ -177,11 +188,33 @@ function GuidedCamera({ onClose, onCapture }: Omit<Props, 'visible'>) {
         >
           <X size={icon.size.lg} color={colors.surface} strokeWidth={icon.strokeWidth} />
         </Pressable>
+
+        {guideModelsEnabled ? (
+          <Pressable
+            onPress={toggle3d}
+            style={[styles.toggle3d, model3dOn && styles.toggle3dOn]}
+            hitSlop={space.sm}
+            accessibilityRole="switch"
+            accessibilityState={{ checked: model3dOn }}
+            accessibilityLabel="Guia em 3D"
+          >
+            <Box size={icon.size.md} color={colors.surface} strokeWidth={icon.strokeWidth} />
+            <Text style={styles.toggle3dLabel}>{model3dOn ? '3D ligado' : '3D desligado'}</Text>
+          </Pressable>
+        ) : null}
       </View>
 
       <View style={[styles.bottom, { paddingBottom: insets.bottom + space.lg }]}>
         <View style={styles.guideRow}>
-          <MauricioMascot size={size.camera.mascot} mood={centered ? 'starry' : 'confused'} />
+          {show3d ? (
+            <GuideModel
+              pose={centered ? 'centered' : 'offCenter'}
+              size={size.camera.guideModel}
+              fallback={mascot2d}
+            />
+          ) : (
+            mascot2d
+          )}
           <View style={styles.bubble} accessibilityLiveRegion="polite">
             <Text style={styles.bubbleText}>{guideMessage(reading)}</Text>
           </View>
@@ -233,11 +266,31 @@ const styles = StyleSheet.create({
     right: 0,
     paddingHorizontal: space.lg,
     flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   close: {
     padding: space.sm,
     borderRadius: radius.pill,
     backgroundColor: colors.mediaControl,
+  },
+  toggle3d: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs,
+    paddingVertical: space.sm,
+    paddingHorizontal: space.md,
+    borderRadius: radius.pill,
+    backgroundColor: colors.mediaControl,
+  },
+  toggle3dOn: {
+    backgroundColor: colors.primary,
+  },
+  toggle3dLabel: {
+    fontFamily: type.bodyBold.family,
+    fontSize: type.bodyBold.size,
+    lineHeight: type.bodyBold.lineHeight,
+    color: colors.surface,
   },
   bottom: {
     position: 'absolute',

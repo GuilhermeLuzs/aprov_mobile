@@ -42,7 +42,8 @@
           "cameraPermission": "A APROV usa a câmera para você fotografar o item que está avaliando e ler o QR code dele.",
           "recordAudioAndroid": false
         }
-      ]
+      ],
+      "expo-asset"
     ]
   }
 }
