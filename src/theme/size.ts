@@ -41,6 +41,7 @@ export const size = {
     shutter: 72,
     shutterBorder: 4,
     mascot: 96,
+    guideModel: 120,
     scanWindow: 240,
     scanCorner: 36,
     scanCornerBorder: 4,
